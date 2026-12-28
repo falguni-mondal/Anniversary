@@ -1,6 +1,10 @@
 'use client';
 
-import HTMLFlipBook, { type BookSnapshot, type FlipBookHandle } from '@gullabs/react-flipbook';
+import HTMLFlipBook, {
+  type BookSnapshot,
+  type FlipBookHandle,
+  type FlipbookEventMap,
+} from '@gullabs/react-flipbook';
 import gsap from 'gsap';
 import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -37,6 +41,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   const isRealModeRef = useRef(isRealMode);
   isRealModeRef.current = isRealMode;
   const lastPageRef = useRef(currentPageIndex);
+  const lastRustleAtRef = useRef(0);
 
   const mobileLayout = useMemo(() => buildMobileLayout(), []);
   const pages = isMobile ? mobileLayout.pages : STORY_MANIFEST.pages;
@@ -177,17 +182,37 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
     };
   }, [viewportReady, isMobile]);
 
+  const triggerPageTurnSound = useCallback(() => {
+    const now = performance.now();
+    if (now - lastRustleAtRef.current < 200) return;
+    lastRustleAtRef.current = now;
+    playPageTurnRustle();
+  }, []);
+
+  // Fire page.mp3 immediately the moment a flip begins (instead of waiting 760ms for animation end)
+  const handleFlipStateChange = useCallback(
+    (info: FlipbookEventMap['changeState']) => {
+      if (info.state === 'flipping') {
+        triggerPageTurnSound();
+      }
+    },
+    [triggerPageTurnSound],
+  );
+
   const handlePageChange = useCallback(
     (snapshot: BookSnapshot) => {
       if (typeof snapshot.page === 'number') {
         if (snapshot.page !== lastPageRef.current) {
           lastPageRef.current = snapshot.page;
-          playPageTurnRustle();
+          // Fallback for instant / reduced-motion page turns that skip the 'flipping' state
+          if (performance.now() - lastRustleAtRef.current > 900) {
+            triggerPageTurnSound();
+          }
         }
         setCurrentPageIndex(snapshot.page);
       }
     },
-    [setCurrentPageIndex],
+    [setCurrentPageIndex, triggerPageTurnSound],
   );
 
   const handlePrev = useCallback(() => {
@@ -356,6 +381,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
                   pageBackground="#f6ede0"
                   controls="none"
                   initialPage={0}
+                  onChangeState={handleFlipStateChange}
                   onPageChange={handlePageChange}
                 >
                   {pageElements}

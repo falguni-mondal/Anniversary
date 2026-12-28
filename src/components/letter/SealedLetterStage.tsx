@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CurvedTapArrow, ScrapbookDoodle } from '@/components/diary/ScrapbookDoodles';
 import { PinLockModal } from '@/components/letter/PinLockModal';
 import { STORY_MANIFEST } from '@/config/story.manifest';
-import { startBackgroundMusic } from '@/lib/audio';
+import { preloadPageTurnAudio, startBackgroundMusic } from '@/lib/audio';
 import { useStoryStore } from '@/store/story-store';
 
 interface SealedLetterStageProps {
@@ -20,8 +20,9 @@ export function SealedLetterStage({ onEnterDiary }: SealedLetterStageProps) {
   const isMuted = useStoryStore((s) => s.isMuted);
   const toggleMuted = useStoryStore((s) => s.toggleMuted);
 
-  // Preload & decode all cartoons and real photos while she unlocks & reads the letter
+  // Preload & decode all cartoons, real photos, and page-turn audio while she unlocks & reads the letter
   useEffect(() => {
+    preloadPageTurnAudio();
     const cache: HTMLImageElement[] = [];
     for (const page of STORY_MANIFEST.pages) {
       for (const photo of page.photos) {
