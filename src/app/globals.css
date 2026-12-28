@@ -260,11 +260,32 @@
   animation: heartBounce 0.9s ease-in-out 0.3s infinite;
 }
 
+/* Floating crimson & gold hearts burst when the Closing Vow wax seal is locked */
+@keyframes promiseHeartFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(0.45) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--hx, 0px), var(--hy, -84px)) scale(1.15)
+      rotate(var(--hr, 12deg));
+  }
+}
+
+.animate-promise-heart {
+  animation: promiseHeartFloat 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--hd, 0ms) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-seal-glow,
   .animate-heart-bounce-1,
   .animate-heart-bounce-2,
-  .animate-heart-bounce-3 {
+  .animate-heart-bounce-3,
+  .animate-promise-heart {
     animation: none;
   }
 }

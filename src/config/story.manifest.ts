@@ -34,15 +34,22 @@ export type DoodleKind =
 export interface ScrapbookPhoto {
   id: string;
   cartoonSrc: string;
-  realSrc: string;
+  realSrc?: string;
   alt: string;
   /** Relatable scrapbook micro-note grounded in real photo names */
   caption: string;
   arrowDir?: 'up-left' | 'up-right';
   inkTone: InkTone;
   aspect: 'portrait' | 'landscape';
+  /** Exact natural pixel dimensions shared by both real and cartoon WebP files */
+  width: number;
+  height: number;
   tiltDeg: number;
   tapeTone: TapeTone;
+  /** Optional heartfelt note revealed on the back when the photo card is flipped */
+  flipNote?: string;
+  /** Optional click/tap guidance displayed on a flippable card */
+  flipHint?: string;
 }
 
 export interface DiaryPageContent {
@@ -83,6 +90,73 @@ export interface StoryManifest {
 
 const INK_CYCLE: InkTone[] = ['crimson', 'royal', 'plum', 'teal', 'amber'];
 
+const PHOTO_DIMENSIONS: Record<string, readonly [number, number]> = {
+  'ch1-1': [1536, 2625],
+  'ch1-2': [780, 1040],
+  'ch1-3': [960, 1280],
+  'ch1-4': [1536, 2048],
+  'ch1-5': [780, 1040],
+  'ch1-6': [780, 1040],
+  'ch1-7': [960, 1280],
+  'ch1-8': [1536, 1152],
+  'ch1-9': [1280, 960],
+  'ch2-1': [1536, 1152],
+  'ch2-2': [1536, 1152],
+  'ch2-3': [1536, 1152],
+  'ch2-4': [1536, 2048],
+  'ch2-5': [1536, 1152],
+  'ch2-6': [1536, 1152],
+  'ch2-7': [1536, 2048],
+  'ch2-8': [1536, 2048],
+  'ch2-9': [1536, 2048],
+  'ch2-10': [1536, 2048],
+  'ch2-11': [1536, 1152],
+  'ch2-12': [1536, 2048],
+  'ch3-1': [1536, 1149],
+  'ch3-2': [1536, 1149],
+  'ch4-1': [1536, 2048],
+  'ch4-2': [1536, 2048],
+  'ch5-1': [1536, 1152],
+  'ch5-2': [1536, 3413],
+  'ch5-3': [1204, 1600],
+  'ch5-4': [1536, 2731],
+  'ch5-5': [1152, 1536],
+  'ch5-6': [1536, 2048],
+  'ch5-7': [1536, 3413],
+  'ch5-8': [522, 1160],
+  'ch5-9': [1536, 1152],
+  'ch5-10': [1536, 2048],
+  'ch5-11': [1536, 2048],
+  'ch5-12': [1536, 2048],
+  'ch5-13': [1536, 1152],
+  'ch5-14': [1536, 1152],
+  'ch5-15': [1536, 1152],
+  'ch5-16': [1536, 1152],
+  'ch5-17': [1536, 1152],
+  'ch5-18': [1536, 2048],
+  'ch5-19': [1536, 2048],
+  'ch5-20': [1536, 864],
+  'ch5-21': [1536, 2048],
+  'ch5-22': [1536, 2048],
+  'ch6-1': [1536, 1152],
+  'ch6-2': [1536, 1152],
+  'ch6-3': [1536, 1152],
+  'ch6-4': [1536, 2053],
+  'ch6-5': [1536, 1152],
+  'ch6-6': [1536, 2045],
+  'ch6-7': [1536, 2048],
+  'ch6-8': [1536, 1152],
+  'ch6-9': [1536, 1152],
+  'ch6-10': [1536, 2048],
+  'ch6-11': [1536, 2048],
+  'ch6-12': [1536, 1152],
+  'ch6-13': [1536, 1152],
+  'ch6-14': [1536, 1152],
+  'ch6-15': [1536, 2045],
+  'ch7-1': [1086, 1448],
+  'ch7-2': [864, 1152],
+};
+
 function inkToneForId(id: string): InkTone {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
@@ -94,20 +168,23 @@ function inkToneForId(id: string): InkTone {
 function p(
   id: string,
   caption: string,
-  aspect: 'portrait' | 'landscape',
+  _legacyAspect: 'portrait' | 'landscape',
   tiltDeg: number,
   tapeTone: TapeTone,
   arrowDir: 'up-left' | 'up-right' = 'up-left',
 ): ScrapbookPhoto {
+  const [width, height] = PHOTO_DIMENSIONS[id] ?? [864, 1152];
   return {
     id,
-    cartoonSrc: `/memories/cartoon/${id}.png`,
+    cartoonSrc: `/memories/cartoon/${id}.webp`,
     realSrc: `/memories/real/${id}.webp`,
     alt: caption,
     caption,
     arrowDir,
     inkTone: inkToneForId(id),
-    aspect,
+    aspect: width >= height ? 'landscape' : 'portrait',
+    width,
+    height,
     tiltDeg,
     tapeTone,
   };
@@ -123,7 +200,7 @@ export const STORY_MANIFEST: StoryManifest = {
     salutation: 'My Dearest Khepi,',
     paragraphs: [
       'At 12:00 AM on January 1st, 2023, you said yes back to my heart — and turned an ordinary midnight into the loveliest beginning of my life.',
-      'From our first meet at ISKCON, movie dates, Durgapur Haat, Kalibari, and Khatu Shyam Mandir to your alta-painted feet, birthday gifts, and our first kiss — every frame with you is home.',
+      'From our first meet at ISKCON, movie dates, Durgapur Haat, Kalibari, and Khatu Shyam Mandir to your alta-painted feet, birthday gifts, and every quiet moment together — every frame with you is home.',
       'I tucked every single one of our memories into this little scrapbook. Tap "Real" anytime whenever you want every photo to turn real.',
     ],
     closingWish: 'Happy Anniversary',
@@ -135,8 +212,8 @@ export const STORY_MANIFEST: StoryManifest = {
     { id: 'ch2', chapterNumber: 2, title: 'ISKCON Again & Movies', startPageIndex: 6 },
     { id: 'ch3', chapterNumber: 3, title: 'Your Alta Makha Paa', startPageIndex: 12 },
     { id: 'ch4', chapterNumber: 4, title: 'Birthday Gifts From You', startPageIndex: 14 },
-    { id: 'ch5', chapterNumber: 5, title: 'First Kiss & Durgapur Haat', startPageIndex: 16 },
-    { id: 'ch6', chapterNumber: 6, title: 'Mandir, Mela & Close Us', startPageIndex: 28 },
+    { id: 'ch5', chapterNumber: 5, title: 'Durgapur Haat & Sweet Days', startPageIndex: 16 },
+    { id: 'ch6', chapterNumber: 6, title: 'Mandir, Mela & Us', startPageIndex: 28 },
     { id: 'ch7', chapterNumber: 7, title: 'My Dream — Amar Bou', startPageIndex: 36 },
   ],
   pages: [
@@ -482,17 +559,17 @@ export const STORY_MANIFEST: StoryManifest = {
     },
 
     // =========================================================================
-    // CHAPTER 5 — First Kiss & Durgapur Haat (22 photos · Pages 17–28)
+    // CHAPTER 5 — Durgapur Haat & Sweet Days (22 photos · Pages 17–28)
     // =========================================================================
     {
       pageNumber: 17,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       isChapterStart: true,
       scribble: 'time stood still ♥',
       doodles: [
-        'kiss',
+        'hearts',
         'cupidheart',
         'wingedheart',
         'lovebirds',
@@ -502,17 +579,24 @@ export const STORY_MANIFEST: StoryManifest = {
         'heartlock',
       ],
       photos: [
-        p('ch5-1', 'our first kiss — never forgetting this!', 'portrait', -1.8, 'rose', 'up-left'),
+        p(
+          'ch5-1',
+          'a starry evening — never forgetting this!',
+          'portrait',
+          -1.8,
+          'rose',
+          'up-left',
+        ),
       ],
     },
     {
       pageNumber: 18,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'special spots with you',
       doodles: [
-        'kiss',
+        'hearts',
         'loveletter',
         'flower',
         'stars',
@@ -522,7 +606,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
       ],
       photos: [
-        p('ch5-21', 'date beside our 1st kissing spot ♥', 'portrait', 1.7, 'gold', 'up-right'),
+        p('ch5-21', 'date at our favorite little spot ♥', 'portrait', 1.7, 'gold', 'up-right'),
         p('ch5-5', 'date beside your institution!', 'portrait', -1.9, 'sage', 'up-left'),
       ],
     },
@@ -530,7 +614,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 19,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'Durgapur Haat day!',
       doodles: [
         'heartbanner',
@@ -551,7 +635,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 20,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'so many clicks at Haat!',
       doodles: [
         'sparkle',
@@ -572,7 +656,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 21,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'walking hand in hand',
       doodles: [
         'butterfly',
@@ -593,7 +677,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 22,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'more Durgapur Haat!',
       doodles: [
         'hearts',
@@ -614,7 +698,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 23,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'even our shadows match ♥',
       doodles: [
         'hearttrail',
@@ -635,7 +719,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 24,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'nail polish & goofy me!',
       doodles: [
         'lovepotion',
@@ -656,7 +740,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 25,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'non-stop laughter :)',
       doodles: [
         'lovebirds',
@@ -677,7 +761,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 26,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'always together ♥',
       doodles: [
         'cupidheart',
@@ -698,7 +782,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 27,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: '14 Feb · Amar Bou ♥',
       doodles: [
         'lovecalendar',
@@ -708,7 +792,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'stars',
         'heartbanner',
         'butterfly',
-        'kiss',
+        'hearts',
       ],
       photos: [
         p('ch5-3', 'Amar Bou — my Valentine ♥', 'portrait', -1.9, 'rose', 'up-left'),
@@ -719,7 +803,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 28,
       chapterIndex: 4,
       chapterNumber: 5,
-      chapterTitle: 'First Kiss & Durgapur Haat',
+      chapterTitle: 'Durgapur Haat & Sweet Days',
       scribble: 'love you endlessly ♥',
       doodles: [
         'lovechat',
@@ -735,18 +819,18 @@ export const STORY_MANIFEST: StoryManifest = {
     },
 
     // =========================================================================
-    // CHAPTER 6 — Mandir, Mela & Close Us (15 photos · Pages 29–36)
+    // CHAPTER 6 — Mandir, Mela & Us (15 photos · Pages 29–36)
     // =========================================================================
     {
       pageNumber: 29,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       isChapterStart: true,
-      scribble: 'closest to my heart ♥',
+      scribble: 'always in my heart ♥',
       doodles: [
         'wingedheart',
-        'kiss',
+        'hearts',
         'cupidheart',
         'stars',
         'flower',
@@ -755,15 +839,15 @@ export const STORY_MANIFEST: StoryManifest = {
         'heartlock',
       ],
       photos: [
-        p('ch6-1', 'quiet closeness — my safest place', 'portrait', -1.8, 'rose', 'up-left'),
+        p('ch6-1', 'peaceful moments — my safest place', 'portrait', -1.8, 'rose', 'up-left'),
       ],
     },
     {
       pageNumber: 30,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
-      scribble: 'holding you close ♥',
+      chapterTitle: 'Mandir, Mela & Us',
+      scribble: 'right by your side ♥',
       doodles: [
         'hearts',
         'lovebirds',
@@ -775,15 +859,15 @@ export const STORY_MANIFEST: StoryManifest = {
         'ribbon',
       ],
       photos: [
-        p('ch6-2', 'warmth right in your arms ♥', 'portrait', 1.7, 'gold', 'up-right'),
-        p('ch6-4', 'just us, nobody else', 'portrait', -1.9, 'cream', 'up-left'),
+        p('ch6-2', 'always happiest with you ♥', 'portrait', 1.7, 'gold', 'up-right'),
+        p('ch6-4', 'just us, smiling together', 'portrait', -1.9, 'cream', 'up-left'),
       ],
     },
     {
       pageNumber: 31,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       scribble: 'Kalibari prayers together',
       doodles: [
         'lotus',
@@ -804,7 +888,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 32,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       scribble: 'Kalibari & ISKCON again!',
       doodles: [
         'lotus',
@@ -825,7 +909,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 33,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       scribble: 'Khatu Shyam Mandir ✨',
       doodles: [
         'lotus',
@@ -846,7 +930,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 34,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       scribble: 'another movie date 🎬',
       doodles: [
         'cinema',
@@ -867,7 +951,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 35,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       scribble: 'my hat & mela evening!',
       doodles: [
         'sparkle',
@@ -888,7 +972,7 @@ export const STORY_MANIFEST: StoryManifest = {
       pageNumber: 36,
       chapterIndex: 5,
       chapterNumber: 6,
-      chapterTitle: 'Mandir, Mela & Close Us',
+      chapterTitle: 'Mandir, Mela & Us',
       scribble: 'forever yours ♥',
       doodles: [
         'heartlock',
@@ -907,7 +991,7 @@ export const STORY_MANIFEST: StoryManifest = {
     },
 
     // =========================================================================
-    // CHAPTER 7 — My Dream — Amar Bou (1 photo + Closing Vow · Pages 37–38)
+    // CHAPTER 7 — My Dream — Amar Bou (2 photos + Closing Vow · Pages 37–39)
     // =========================================================================
     {
       pageNumber: 37,
@@ -930,6 +1014,41 @@ export const STORY_MANIFEST: StoryManifest = {
     },
     {
       pageNumber: 38,
+      chapterIndex: 6,
+      chapterNumber: 7,
+      chapterTitle: 'My Dream — Amar Bou',
+      scribble: 'our promise ♥',
+      doodles: [
+        'ringbox',
+        'lovebirds',
+        'wingedheart',
+        'sparkle',
+        'stars',
+        'flower',
+        'heartbanner',
+        'lotus',
+      ],
+      photos: [
+        {
+          id: 'ch7-2',
+          cartoonSrc: '/memories/cartoon/ch7-2.webp',
+          alt: 'Future to look upon — us together after marriage',
+          caption: 'Future to look upon! ✨',
+          arrowDir: 'up-right',
+          inkTone: 'crimson',
+          aspect: 'portrait',
+          width: 864,
+          height: 1152,
+          tiltDeg: 1.4,
+          tapeTone: 'rose',
+          flipHint: 'Tap photo to flip & read ♥',
+          flipNote:
+            "I am giving everything I have to turn this dream into our reality, and I know you are fighting just as hard for us too.\n\nWhile you're pouring your heart into preparing for your government exams, I'm working every day to land a better job and build a steady monthly income.\n\nThe moment I'm ready, I will walk up to your family and ask for your hand — and if I have to, I will even cry and beg just to make this come true.",
+        },
+      ],
+    },
+    {
+      pageNumber: 39,
       chapterIndex: 6,
       chapterNumber: 7,
       chapterTitle: 'My Dream — Amar Bou',
@@ -974,29 +1093,28 @@ export function buildMobileLayout(): {
       startPageIndex,
     });
 
-    if (chPhotos.length === 1 && hasClosingVow) {
-      mobilePages.push({
-        pageNumber: mobilePages.length + 1,
-        chapterIndex: chIdx,
-        chapterNumber: chMeta.chapterNumber,
-        chapterTitle: chMeta.title,
-        isChapterStart: true,
-        scribble: chSourcePages[0]?.scribble,
-        doodles: chSourcePages[0]?.doodles ?? ['ringbox', 'lovebirds', 'hearts', 'sparkle'],
-        photos: chPhotos,
+    if (hasClosingVow) {
+      const photoSourcePages = chSourcePages.filter((pg) => !pg.isClosingVowPage);
+      photoSourcePages.forEach((srcPg, idx) => {
+        mobilePages.push({
+          pageNumber: mobilePages.length + 1,
+          chapterIndex: chIdx,
+          chapterNumber: chMeta.chapterNumber,
+          chapterTitle: chMeta.title,
+          isChapterStart: idx === 0,
+          scribble: srcPg.scribble,
+          doodles: srcPg.doodles,
+          photos: srcPg.photos,
+        });
       });
+      const vowSource = chSourcePages.find((pg) => pg.isClosingVowPage);
       mobilePages.push({
         pageNumber: mobilePages.length + 1,
         chapterIndex: chIdx,
         chapterNumber: chMeta.chapterNumber,
         chapterTitle: chMeta.title,
-        scribble: 'forever yours ♥',
-        doodles: chSourcePages[1]?.doodles ?? [
-          'ringbox',
-          'lovebirds',
-          'cupidheart',
-          'heartballoon',
-        ],
+        scribble: vowSource?.scribble ?? 'forever yours ♥',
+        doodles: vowSource?.doodles ?? ['ringbox', 'lovebirds', 'cupidheart', 'heartballoon'],
         photos: [],
         isClosingVowPage: true,
       });

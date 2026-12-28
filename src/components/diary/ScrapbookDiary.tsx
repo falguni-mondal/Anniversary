@@ -2,10 +2,11 @@
 
 import HTMLFlipBook, { type BookSnapshot, type FlipBookHandle } from '@gullabs/react-flipbook';
 import gsap from 'gsap';
-import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DiaryPageSheet } from '@/components/diary/DiaryPageSheet';
 import { buildMobileLayout, type ScrapbookPhoto, STORY_MANIFEST } from '@/config/story.manifest';
+import { playPageTurnRustle } from '@/lib/audio';
 import { useStoryStore } from '@/store/story-store';
 
 interface ScrapbookDiaryProps {
@@ -26,12 +27,15 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
 
   const currentPageIndex = useStoryStore((s) => s.currentPageIndex);
   const isRealMode = useStoryStore((s) => s.isRealMode);
+  const isMuted = useStoryStore((s) => s.isMuted);
   const setCurrentPageIndex = useStoryStore((s) => s.setCurrentPageIndex);
   const toggleRealMode = useStoryStore((s) => s.toggleRealMode);
+  const toggleMuted = useStoryStore((s) => s.toggleMuted);
 
-  // Keep a ref so handleInspectPhoto never changes identity (prevents flipbook DOM re-sync flicker)
+  // Keep refs so callbacks never change identity (prevents flipbook DOM re-sync flicker)
   const isRealModeRef = useRef(isRealMode);
   isRealModeRef.current = isRealMode;
+  const lastPageRef = useRef(currentPageIndex);
 
   const mobileLayout = useMemo(() => buildMobileLayout(), []);
   const pages = isMobile ? mobileLayout.pages : STORY_MANIFEST.pages;
@@ -55,7 +59,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Eagerly preload & decode ALL 63 cartoons + ALL 63 real photos into GPU cache
+  // Eagerly preload & decode all cartoons and real photos into GPU cache
   useEffect(() => {
     const preloaded: HTMLImageElement[] = [];
     for (const page of STORY_MANIFEST.pages) {
@@ -65,10 +69,12 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
         c.decode?.().catch(() => {});
         preloaded.push(c);
 
-        const r = new window.Image();
-        r.src = photo.realSrc;
-        r.decode?.().catch(() => {});
-        preloaded.push(r);
+        if (photo.realSrc) {
+          const r = new window.Image();
+          r.src = photo.realSrc;
+          r.decode?.().catch(() => {});
+          preloaded.push(r);
+        }
       }
     }
     const seal = new window.Image();
@@ -166,6 +172,10 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   const handlePageChange = useCallback(
     (snapshot: BookSnapshot) => {
       if (typeof snapshot.page === 'number') {
+        if (snapshot.page !== lastPageRef.current) {
+          lastPageRef.current = snapshot.page;
+          playPageTurnRustle();
+        }
         setCurrentPageIndex(snapshot.page);
       }
     },
@@ -186,7 +196,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
 
   // Stable callback reference ([]) so pageElements NEVER recreate on page turn -> ZERO FLICKER!
   const handleInspectPhoto = useCallback((photo: ScrapbookPhoto) => {
-    setLightboxShowReal(isRealModeRef.current);
+    setLightboxShowReal(Boolean(photo.realSrc) && isRealModeRef.current);
     setInspectedPhoto(photo);
   }, []);
 
@@ -234,71 +244,81 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   const atEnd = isMobile ? safePageIndex >= totalPages - 1 : safePageIndex >= totalPages - 2;
 
   return (
-    <div className="relative flex min-h-[100svh] w-full flex-col items-center justify-between px-2 py-2.5 sm:px-5 sm:py-4">
-      {/* Minimal Top Bar */}
-      <header className="z-20 flex w-full max-w-[980px] items-center justify-between gap-2">
+    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-4">
+      {/* Compact Top Bar — tuned so mobile browser URL bar never crowds the diary */}
+      <header className="z-20 flex w-full max-w-[980px] shrink-0 items-center justify-between gap-2">
         {onBackToLetter ? (
           <button
             type="button"
             onClick={onBackToLetter}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#c89d58]/35 bg-[#2d1e17]/75 px-3 py-1.5 font-serif text-xs uppercase tracking-[0.16em] text-[#f3e3c9] backdrop-blur-sm transition hover:bg-[#3d291f] cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#c89d58]/35 bg-[#2d1e17]/75 px-2.5 py-1 font-serif text-[11px] uppercase tracking-[0.14em] text-[#f3e3c9] backdrop-blur-sm transition hover:bg-[#3d291f] cursor-pointer sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs sm:tracking-[0.16em]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#c89d58]" />
             Letter
           </button>
         ) : (
-          <span className="w-16" />
+          <span className="w-14 shrink-0 sm:w-16" />
         )}
 
-        <div className="flex flex-col items-center text-center">
-          <span className="font-serif text-[10px] uppercase tracking-[0.26em] text-[#d8b170]">
-            Chapter {activeChapter.chapterNumber} · {spreadLabel}
+        <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+          <span className="font-serif text-[9px] uppercase tracking-[0.2em] text-[#d8b170] sm:text-[10px] sm:tracking-[0.26em]">
+            Ch {activeChapter.chapterNumber} · {spreadLabel}
           </span>
-          <h1 className="font-script text-2xl leading-none text-[#fbf1e2] sm:text-3xl">
+          <h1 className="max-w-full truncate font-script text-[21px] leading-tight text-[#fbf1e2] sm:text-3xl sm:leading-none">
             {activeChapter.title}
           </h1>
         </div>
 
-        <span className="w-16 text-right font-serif text-[10px] uppercase tracking-[0.2em] text-[#d8b170]/80">
-          2023
-        </span>
+        <button
+          type="button"
+          onClick={toggleMuted}
+          aria-label={isMuted ? 'Unmute music and sounds' : 'Mute music and sounds'}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#c89d58]/35 bg-[#2d1e17]/75 px-2.5 py-1 font-serif text-[11px] uppercase tracking-[0.14em] text-[#f3e3c9] backdrop-blur-sm transition hover:bg-[#3d291f] cursor-pointer sm:px-3 sm:py-1.5 sm:text-xs sm:tracking-[0.16em]"
+        >
+          {isMuted ? (
+            <VolumeX className="h-3.5 w-3.5 text-[#c89d58]/70" />
+          ) : (
+            <Volume2 className="h-3.5 w-3.5 text-[#c89d58]" />
+          )}
+          <span className="hidden sm:inline">{isMuted ? 'Muted' : 'Music'}</span>
+        </button>
       </header>
 
-      {/* Open Leather-Bound Scrapbook Diary */}
-      <main className="diary-cover-stage relative my-1.5 flex w-full max-w-[1000px] flex-1 items-center justify-center">
+      {/* Open Leather-Bound Scrapbook Diary — snug proportional leather frame on both PC and mobile */}
+      <main className="diary-cover-stage relative my-1 flex w-full max-w-[1120px] flex-1 items-center justify-center sm:my-1.5">
         <div
           ref={openBookRef}
           style={{
             opacity: isOpeningCover ? 0 : 1,
             visibility: isOpeningCover ? 'hidden' : 'visible',
           }}
-          className={`diary-leather relative w-full rounded-xl p-2 shadow-[0_28px_64px_rgba(0,0,0,0.68),0_0_0_1px_rgba(200,157,88,0.22)] sm:p-3.5 ${
-            isMobile ? 'max-w-[440px]' : 'max-w-[960px]'
+          className={`diary-leather relative rounded-2xl shadow-[0_32px_72px_rgba(0,0,0,0.72),0_0_0_1px_rgba(200,157,88,0.26)] ${
+            isMobile ? 'w-[min(92vw,392px)] p-2' : 'w-full max-w-[1040px] px-7 py-6'
           }`}
         >
           <div
-            className="pointer-events-none absolute inset-1.5 rounded-lg border border-dashed border-[#c89d58]/40"
+            className="pointer-events-none absolute inset-2 rounded-xl border border-dashed border-[#c89d58]/45 sm:inset-2.5"
             aria-hidden="true"
           />
 
           <span
-            className="pointer-events-none absolute top-1 left-1 h-4 w-4 rounded-tl-lg border-t-2 border-l-2 border-[#d4af68]/80"
+            className="pointer-events-none absolute top-1.5 left-1.5 h-5 w-5 rounded-tl-xl border-t-2 border-l-2 border-[#d4af68]/85"
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute top-1 right-1 h-4 w-4 rounded-tr-lg border-t-2 border-r-2 border-[#d4af68]/80"
+            className="pointer-events-none absolute top-1.5 right-1.5 h-5 w-5 rounded-tr-xl border-t-2 border-r-2 border-[#d4af68]/85"
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute bottom-1 left-1 h-4 w-4 rounded-bl-lg border-b-2 border-l-2 border-[#d4af68]/80"
+            className="pointer-events-none absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-xl border-b-2 border-l-2 border-[#d4af68]/85"
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute bottom-1 right-1 h-4 w-4 rounded-br-lg border-b-2 border-r-2 border-[#d4af68]/80"
+            className="pointer-events-none absolute bottom-1.5 right-1.5 h-5 w-5 rounded-br-xl border-b-2 border-r-2 border-[#d4af68]/85"
             aria-hidden="true"
           />
 
-          <div className="relative flex items-stretch justify-center rounded-sm bg-[#2d1a11] p-0.5 shadow-inner">
+          <div className="relative flex items-stretch justify-center rounded-sm bg-[#2d1a11] p-1 shadow-inner">
             <div
               className="diary-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] md:block"
               aria-hidden="true"
@@ -309,13 +329,13 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
                 <HTMLFlipBook
                   key={isMobile ? 'mobile-single' : 'desktop-spread'}
                   ref={flipBookRef}
-                  width={isMobile ? 420 : 460}
-                  height={isMobile ? 640 : 600}
+                  width={isMobile ? 360 : 460}
+                  height={isMobile ? 510 : 600}
                   sizing="responsive"
-                  minWidth={isMobile ? 280 : 300}
-                  maxWidth={isMobile ? 440 : 480}
-                  minHeight={isMobile ? 420 : 380}
-                  maxHeight={isMobile ? 740 : 650}
+                  minWidth={isMobile ? 260 : 300}
+                  maxWidth={isMobile ? 380 : 480}
+                  minHeight={isMobile ? 380 : 380}
+                  maxHeight={isMobile ? 530 : 650}
                   usePortrait={isMobile}
                   hardCovers={false}
                   drawShadow={true}
@@ -383,7 +403,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
           <div
             ref={closedBookRef}
             className={`pointer-events-none absolute inset-y-0 z-40 flex items-center justify-center ${
-              isMobile ? 'w-[94%] max-w-[440px]' : 'w-1/2 max-w-[480px]'
+              isMobile ? 'w-[min(92vw,392px)]' : 'w-1/2 max-w-[520px]'
             }`}
           >
             <div className="diary-sheet relative aspect-[46/60] w-full rounded-r-xl rounded-l-sm border-y-4 border-r-4 border-[#462a1d] shadow-[0_24px_60px_rgba(0,0,0,0.68)]">
@@ -412,13 +432,13 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
       </main>
 
       {/* Minimal Bottom Controls: Prev | Real/Cartoon (Global) | Next + 7 Chapter Dots */}
-      <footer className="z-20 flex w-full max-w-[960px] flex-col items-center gap-2 pt-2">
-        <div className="flex items-center justify-center gap-3 sm:gap-4">
+      <footer className="z-20 flex w-full max-w-[960px] shrink-0 flex-col items-center gap-1.5 pt-1 sm:gap-2 sm:pt-2">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-4">
           <button
             type="button"
             onClick={handlePrev}
             disabled={atStart}
-            className="inline-flex items-center gap-1 rounded-full border border-[#c89d58]/40 bg-[#2d1e17]/85 px-4 py-2 font-serif text-xs uppercase tracking-[0.16em] text-[#f5e7cf] transition hover:bg-[#3f2a20] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#c89d58]/40 bg-[#2d1e17]/85 px-3.5 py-1.5 font-serif text-xs uppercase tracking-[0.16em] text-[#f5e7cf] transition hover:bg-[#3f2a20] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:px-4 sm:py-2"
           >
             <ChevronLeft className="h-4 w-4 text-[#c89d58]" />
             Prev
@@ -427,7 +447,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
           <button
             type="button"
             onClick={toggleRealMode}
-            className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 font-serif text-xs font-semibold uppercase tracking-[0.18em] shadow-md transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-serif text-xs font-semibold uppercase tracking-[0.18em] shadow-md transition cursor-pointer sm:px-5 sm:py-2 ${
               isRealMode
                 ? 'border border-[#c89d58] bg-[#c89d58] text-[#2a1912] hover:bg-[#d8b170]'
                 : 'border border-[#c89d58]/60 bg-[#8f2232] text-[#fcf3e6] hover:bg-[#a62a3d]'
@@ -441,7 +461,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
             type="button"
             onClick={handleNext}
             disabled={atEnd}
-            className="inline-flex items-center gap-1 rounded-full border border-[#c89d58]/40 bg-[#2d1e17]/85 px-4 py-2 font-serif text-xs uppercase tracking-[0.16em] text-[#f5e7cf] transition hover:bg-[#3f2a20] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#c89d58]/40 bg-[#2d1e17]/85 px-3.5 py-1.5 font-serif text-xs uppercase tracking-[0.16em] text-[#f5e7cf] transition hover:bg-[#3f2a20] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:px-4 sm:py-2"
           >
             Next
             <ChevronRight className="h-4 w-4 text-[#c89d58]" />
@@ -494,24 +514,57 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
             </button>
 
             <div className="max-h-[68vh] w-full overflow-hidden rounded bg-[#efe4d2]">
-              <img
-                src={lightboxShowReal ? inspectedPhoto.realSrc : inspectedPhoto.cartoonSrc}
-                alt={inspectedPhoto.alt}
-                className="max-h-[68vh] w-full object-contain"
-              />
+              {!inspectedPhoto.realSrc && lightboxShowReal && inspectedPhoto.flipNote ? (
+                <div className="paper-grain flex min-h-[280px] flex-col items-center justify-center p-6 text-center">
+                  <span className="font-serif text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8f2232]">
+                    Our Promise ♥
+                  </span>
+                  <div className="my-2 h-px w-14 bg-[#c89d58]/60" />
+                  <div className="flex max-w-[340px] flex-col gap-3">
+                    {inspectedPhoto.flipNote.split('\n\n').map((paragraph) => (
+                      <p
+                        key={paragraph.slice(0, 24)}
+                        className="font-handwriting text-xl leading-relaxed text-[#3d251b] sm:text-2xl"
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <img
+                  src={
+                    lightboxShowReal && inspectedPhoto.realSrc
+                      ? inspectedPhoto.realSrc
+                      : inspectedPhoto.cartoonSrc
+                  }
+                  alt={inspectedPhoto.alt}
+                  className="max-h-[68vh] w-full object-contain"
+                />
+              )}
             </div>
 
             <div className="mt-3 flex w-full items-center justify-between gap-3 px-1">
               <p className="font-handwriting text-xl font-semibold leading-tight text-[#8f2232]">
                 {inspectedPhoto.caption}
               </p>
-              <button
-                type="button"
-                onClick={() => setLightboxShowReal((v) => !v)}
-                className="shrink-0 rounded-full border border-[#8f2232]/40 bg-[#8f2232] px-3.5 py-1 font-serif text-[11px] uppercase tracking-[0.16em] text-[#fdf6eb] hover:bg-[#a62a3d] cursor-pointer"
-              >
-                {lightboxShowReal ? 'Cartoon' : 'Real'}
-              </button>
+              {inspectedPhoto.realSrc ? (
+                <button
+                  type="button"
+                  onClick={() => setLightboxShowReal((v) => !v)}
+                  className="shrink-0 rounded-full border border-[#8f2232]/40 bg-[#8f2232] px-3.5 py-1 font-serif text-[11px] uppercase tracking-[0.16em] text-[#fdf6eb] hover:bg-[#a62a3d] cursor-pointer"
+                >
+                  {lightboxShowReal ? 'Cartoon' : 'Real'}
+                </button>
+              ) : inspectedPhoto.flipNote ? (
+                <button
+                  type="button"
+                  onClick={() => setLightboxShowReal((v) => !v)}
+                  className="shrink-0 rounded-full border border-[#8f2232]/40 bg-[#8f2232] px-3.5 py-1 font-serif text-[11px] uppercase tracking-[0.16em] text-[#fdf6eb] hover:bg-[#a62a3d] cursor-pointer"
+                >
+                  {lightboxShowReal ? 'Photo' : 'Read Note'}
+                </button>
+              ) : null}
             </div>
           </div>
         </div>

@@ -1,7 +1,8 @@
 'use client';
 
 import gsap from 'gsap';
-import { memo, useEffect, useRef } from 'react';
+import { Maximize2, RotateCw } from 'lucide-react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { HandDrawnArrow } from '@/components/diary/ScrapbookDoodles';
 import type { InkTone, ScrapbookPhoto, TapeTone } from '@/config/story.manifest';
 
@@ -9,6 +10,7 @@ interface ScrapbookPhotoCardProps {
   photo: ScrapbookPhoto;
   isReal: boolean;
   density: 1 | 2 | 3;
+  layoutVariant?: 'single' | 'row-pair' | 'stack-pair' | 'grid-top' | 'grid-bottom';
   isMobile?: boolean;
   onInspect: (photo: ScrapbookPhoto) => void;
 }
@@ -48,18 +50,44 @@ const INK_STYLES: Record<InkTone, { hex: string; textClass: string; ringClass: s
   },
 };
 
+function getInnerBounds(
+  density: 1 | 2 | 3,
+  layoutVariant: ScrapbookPhotoCardProps['layoutVariant'],
+  isMobile: boolean,
+): { maxW: number; maxH: number } {
+  if (density === 1 || layoutVariant === 'single') {
+    return isMobile ? { maxW: 296, maxH: 410 } : { maxW: 312, maxH: 382 };
+  }
+  if (density === 2) {
+    if (layoutVariant === 'row-pair') {
+      return isMobile ? { maxW: 158, maxH: 328 } : { maxW: 172, maxH: 312 };
+    }
+    return isMobile ? { maxW: 266, maxH: 198 } : { maxW: 274, maxH: 186 };
+  }
+  if (layoutVariant === 'grid-bottom') {
+    return isMobile ? { maxW: 224, maxH: 162 } : { maxW: 232, maxH: 152 };
+  }
+  return isMobile ? { maxW: 154, maxH: 162 } : { maxW: 166, maxH: 152 };
+}
+
 function ScrapbookPhotoCardBase({
   photo,
   isReal,
   density,
+  layoutVariant,
   isMobile = false,
   onInspect,
 }: ScrapbookPhotoCardProps) {
   const realLayerRef = useRef<HTMLDivElement>(null);
   const shimmerRef = useRef<HTMLDivElement>(null);
   const hasMountedRef = useRef(false);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const hasReal = Boolean(photo.realSrc);
+  const isFlippableNote = Boolean(photo.flipNote);
 
   useEffect(() => {
+    if (!hasReal) return;
     const realEl = realLayerRef.current;
     const shimmerEl = shimmerRef.current;
     if (!realEl || !shimmerEl) return;
@@ -105,32 +133,20 @@ function ScrapbookPhotoCardBase({
     return () => {
       tl.kill();
     };
-  }, [isReal]);
+  }, [isReal, hasReal]);
 
-  // Strictly height-bounded Polaroid sizing so NO photo can ever overflow the diary page
-  const frameSizeClass =
-    density === 1
-      ? photo.aspect === 'landscape'
-        ? 'w-[84%] max-w-[310px] max-h-[260px] aspect-[4/3]'
-        : 'h-full max-h-[345px] max-w-[82%] aspect-[4/5]'
-      : density === 2
-        ? isMobile
-          ? photo.aspect === 'landscape'
-            ? 'w-[78%] max-w-[230px] max-h-[175px] aspect-[4/3]'
-            : 'h-full max-h-[195px] max-w-[72%] aspect-[4/5]'
-          : photo.aspect === 'landscape'
-            ? 'w-[78%] max-w-[235px] max-h-[168px] aspect-[4/3]'
-            : 'h-full max-h-[186px] max-w-[70%] aspect-[4/5]'
-        : photo.aspect === 'landscape'
-          ? 'w-[92%] max-w-[162px] max-h-[124px] aspect-[4/3]'
-          : 'h-full max-h-[154px] max-w-[92%] aspect-[4/5]';
+  // Fit the exact natural aspect ratio inside the slot bounds so BOTH cartoon and real
+  // display 100% faithfully with zero cropping mismatch and zero page overflow.
+  const { maxW, maxH } = getInnerBounds(density, layoutVariant, isMobile);
+  const ratio = photo.width / photo.height;
+  const fitW = Math.max(68, Math.min(maxW, Math.round(maxH * ratio)));
 
   const arrowDir = photo.arrowDir ?? 'up-left';
   const ink = INK_STYLES[photo.inkTone] ?? INK_STYLES.crimson;
 
   return (
     <figure
-      className="relative flex max-h-full w-full flex-col items-center justify-center select-none"
+      className="relative flex max-h-full max-w-full flex-col items-center justify-center select-none"
       style={{ transform: `rotate(${photo.tiltDeg}deg)` }}
     >
       {/* Translucent washi tape strip */}
@@ -142,53 +158,167 @@ function ScrapbookPhotoCardBase({
         aria-hidden="true"
       />
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onInspect(photo);
-        }}
-        className={`group relative block shrink overflow-hidden bg-[#fdfaf3] p-1 pb-2 shadow-[0_6px_16px_rgba(45,27,16,0.24)] ring-1 ring-[#d8c3a5]/85 transition-transform duration-300 hover:scale-[1.025] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f2232] cursor-pointer ${frameSizeClass}`}
-        aria-label={`Open photo: ${photo.caption}`}
-      >
-        <div className="relative h-full w-full overflow-hidden bg-[#efe4d2]">
-          <img
-            src={photo.cartoonSrc}
-            alt={photo.alt}
-            loading="eager"
-            decoding="sync"
-            draggable={false}
-            className="h-full w-full object-cover select-none"
-          />
+      {isFlippableNote ? (
+        <div
+          style={{ width: `min(100%, ${fitW + 8}px)`, perspective: '1200px' }}
+          className="relative block shrink"
+        >
+          {/* Dedicated Enlarge button — opens full lightbox without flipping */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onInspect(photo);
+            }}
+            aria-label={`Enlarge photo: ${photo.caption}`}
+            className="absolute top-2.5 right-2.5 z-30 inline-flex items-center gap-1 rounded-full border border-[#e6c98e]/70 bg-[#2d1e17]/82 px-2 py-1 font-serif text-[9px] font-semibold uppercase tracking-[0.12em] text-[#fcf4e6] shadow-md backdrop-blur-xs transition hover:bg-[#8f2232] cursor-pointer"
+          >
+            <Maximize2 className="h-2.5 w-2.5 text-[#f0cf88]" />
+            Enlarge
+          </button>
 
+          {/* 3D Flip Card Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsFlipped((prev) => !prev);
+            }}
+            aria-pressed={isFlipped}
+            aria-label={
+              isFlipped
+                ? 'Flip card back to illustration'
+                : `Flip card to read promise: ${photo.caption}`
+            }
+            className="group relative block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f2232] cursor-pointer"
+          >
+            <div
+              className="relative w-full transition-transform duration-700 ease-out"
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+              }}
+            >
+              {/* Front Face: Newlywed Illustration + Click Guidance */}
+              <div
+                className="relative w-full overflow-hidden bg-[#fdfaf3] p-1 pb-2 shadow-[0_6px_16px_rgba(45,27,16,0.24)] ring-1 ring-[#d8c3a5]/85"
+                style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+              >
+                <div
+                  className="relative w-full overflow-hidden bg-[#efe4d2]"
+                  style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+                >
+                  <img
+                    src={photo.cartoonSrc}
+                    alt={photo.alt}
+                    loading="eager"
+                    decoding="sync"
+                    draggable={false}
+                    className="h-full w-full object-cover select-none transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+
+                  {/* Subtle click/tap guidance pill */}
+                  <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#e6c98e]/70 bg-[#2d1e17]/82 px-2.5 py-1 font-serif text-[9.5px] font-medium tracking-[0.06em] text-[#fcf4e6] shadow-md backdrop-blur-xs">
+                    <RotateCw className="h-2.5 w-2.5 text-[#f0cf88]" />
+                    {photo.flipHint ?? 'Tap photo to flip & read'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Back Face: Heartfelt Promise Note */}
+              <div
+                className="paper-grain absolute inset-0 flex flex-col justify-between overflow-hidden bg-[#fdf8ed] p-3.5 shadow-[0_8px_20px_rgba(45,27,16,0.28)] ring-1 ring-[#c89d58]/70 sm:p-4"
+                style={{
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg)',
+                }}
+              >
+                <div className="pointer-events-none absolute inset-2 rounded-[3px] border border-dashed border-[#c89d58]/55" />
+
+                <div className="relative z-10 flex flex-col items-center pt-1 text-center">
+                  <span className="font-serif text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8f2232]">
+                    Our Promise ♥
+                  </span>
+                  <div className="mt-1 h-px w-12 bg-[#c89d58]/60" />
+                </div>
+
+                <div className="relative z-10 my-auto flex flex-col gap-2 px-1 text-center">
+                  {(photo.flipNote ?? '').split('\n\n').map((paragraph) => (
+                    <p
+                      key={paragraph.slice(0, 24)}
+                      className="font-handwriting text-[13.5px] font-medium leading-[1.28] text-[#3d251b] sm:text-[14.5px]"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+
+                <div className="relative z-10 flex items-center justify-center gap-1 pb-0.5 font-serif text-[9px] uppercase tracking-[0.16em] text-[#8f2232]/80">
+                  <RotateCw className="h-2.5 w-2.5" />
+                  Tap to flip back
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspect(photo);
+          }}
+          style={{ width: `min(100%, ${fitW + 8}px)` }}
+          className="group relative block shrink overflow-hidden bg-[#fdfaf3] p-1 pb-2 shadow-[0_6px_16px_rgba(45,27,16,0.24)] ring-1 ring-[#d8c3a5]/85 transition-transform duration-300 hover:scale-[1.025] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f2232] cursor-pointer"
+          aria-label={`Open photo: ${photo.caption}`}
+        >
           <div
-            ref={realLayerRef}
-            className="absolute inset-0 overflow-hidden will-change-[clip-path]"
-            style={{ clipPath: isReal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)' }}
+            className="relative w-full overflow-hidden bg-[#efe4d2]"
+            style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
           >
             <img
-              src={photo.realSrc}
+              src={photo.cartoonSrc}
               alt={photo.alt}
               loading="eager"
               decoding="sync"
               draggable={false}
               className="h-full w-full object-cover select-none"
             />
+
+            {hasReal && photo.realSrc && (
+              <>
+                <div
+                  ref={realLayerRef}
+                  className="absolute inset-0 overflow-hidden will-change-[clip-path]"
+                  style={{ clipPath: isReal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)' }}
+                >
+                  <img
+                    src={photo.realSrc}
+                    alt={photo.alt}
+                    loading="eager"
+                    decoding="sync"
+                    draggable={false}
+                    className="h-full w-full object-cover select-none"
+                  />
+                </div>
+
+                <div
+                  ref={shimmerRef}
+                  className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#f6df9d]/70 to-transparent opacity-0"
+                  aria-hidden="true"
+                />
+
+                {isReal && (
+                  <span className="pointer-events-none absolute bottom-1 right-1 rounded-full bg-[#302119]/78 px-1.5 py-0.5 font-serif text-[8px] uppercase tracking-[0.14em] text-[#f9f2e6]">
+                    real
+                  </span>
+                )}
+              </>
+            )}
           </div>
-
-          <div
-            ref={shimmerRef}
-            className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#f6df9d]/70 to-transparent opacity-0"
-            aria-hidden="true"
-          />
-
-          {isReal && (
-            <span className="pointer-events-none absolute bottom-1 right-1 rounded-full bg-[#302119]/78 px-1.5 py-0.5 font-serif text-[8px] uppercase tracking-[0.14em] text-[#f9f2e6]">
-              real
-            </span>
-          )}
-        </div>
-      </button>
+        </button>
+      )}
 
       {/* Vibrant colored handwritten arrow-linked scrapbook note */}
       <figcaption

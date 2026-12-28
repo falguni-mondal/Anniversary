@@ -205,7 +205,7 @@ export function PinLockModal({ isOpen, onClose, onUnlockSuccess }: PinLockModalP
         <div className="flex flex-col items-center text-center">
           <div className="relative h-28 w-28 sm:h-32 sm:w-32">
             <img
-              src="/assets/lock-couple.png"
+              src="/assets/lock-couple.webp"
               alt="Cartoon couple holding a golden padlock"
               className="h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(45,28,18,0.18)]"
               draggable={false}
