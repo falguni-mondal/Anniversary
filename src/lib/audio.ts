@@ -20,7 +20,7 @@ let fadeTimer: number | null = null;
 let mutedState = false;
 
 const TARGET_MUSIC_VOLUME = 0.34;
-const PAGE_TURN_VOLUME = 0.62;
+const PAGE_TURN_VOLUME = 0.22;
 const PAGE_TURN_POOL_SIZE = 3;
 const SILENCE_THRESHOLD = 0.012;
 
