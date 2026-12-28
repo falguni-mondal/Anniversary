@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-desk: #241812;
+  --color-desk-soft: #36251d;
+  --color-parchment: #f9f2e6;
+  --color-diary: #f5ecdc;
+  --color-diary-edge: #e4d4ba;
+  --color-ink: #302119;
+  --color-ink-muted: #6e5849;
+  --color-wax: #8f2232;
+  --color-wax-deep: #62131f;
+  --color-gold: #c89d58;
+  --color-rose: #c9787b;
+  --color-sage: #7e927c;
+
+  --font-script: var(--font-script), "Dancing Script", cursive;
+  --font-handwriting: var(--font-handwriting), "Caveat", cursive;
+  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Warm walnut desk surface with soft candlelight glow */
+.desk-backdrop {
+  background-color: #211611;
+  background-image:
+    radial-gradient(circle at 50% 24%, rgba(236, 192, 134, 0.17) 0%, transparent 56%),
+    radial-gradient(circle at 18% 82%, rgba(164, 72, 82, 0.13) 0%, transparent 48%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 245, 232, 0.015) 0px,
+      rgba(255, 245, 232, 0.015) 2px,
+      transparent 2px,
+      transparent 16px
+    );
+}
+
+/* Cotton-linen stationery paper texture */
+.paper-grain {
+  background-color: #f8f0e2;
+  background-image:
+    radial-gradient(rgba(116, 86, 62, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(148, 114, 82, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 252, 246, 0.72) 0%, rgba(232, 217, 194, 0.42) 100%);
+  background-size:
+    18px 18px,
+    29px 29px,
+    100% 100%;
+  background-position:
+    0 0,
+    9px 11px,
+    0 0;
+}
+
+/* Realistic handmade stitched leather book cover & frame */
+.diary-leather {
+  background-color: #462a1d;
+  background-image:
+    radial-gradient(circle at 24% 20%, rgba(140, 88, 56, 0.28) 0%, transparent 55%),
+    radial-gradient(circle at 80% 78%, rgba(22, 10, 6, 0.42) 0%, transparent 60%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 235, 210, 0.025) 0px,
+      rgba(255, 235, 210, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(16, 7, 4, 0.08) 0px,
+      rgba(16, 7, 4, 0.08) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+}
+
+/* Marbled inner cover endpaper shown as real leather front cover swings open */
+.diary-endpaper {
+  background-color: #ebd9be;
+  background-image:
+    radial-gradient(circle at 28% 34%, rgba(143, 34, 50, 0.14) 0%, transparent 52%),
+    radial-gradient(circle at 74% 66%, rgba(198, 154, 87, 0.22) 0%, transparent 56%),
+    repeating-linear-gradient(
+      125deg,
+      rgba(122, 86, 58, 0.05) 0px,
+      rgba(122, 86, 58, 0.05) 2px,
+      transparent 2px,
+      transparent 11px
+    );
+}
+
+/* Realistic aged cotton scrapbook diary sheet */
+.diary-sheet {
+  background-color: #f6ede0;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(154, 121, 86, 0.15) 100%),
+    linear-gradient(rgba(138, 111, 86, 0.11) 1px, transparent 1px),
+    radial-gradient(rgba(116, 86, 62, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(96, 68, 44, 0.04) 0.8px, transparent 0);
+  background-size:
+    100% 100%,
+    100% 24px,
+    16px 16px,
+    27px 27px;
+  background-position:
+    0 0,
+    0 22px,
+    0 0,
+    7px 13px;
+}
+
+/* Realistic book spine gutter shading & paper edge curl */
+.diary-page-left {
+  box-shadow:
+    inset -28px 0 36px -14px rgba(42, 22, 11, 0.5),
+    inset 4px 0 10px -4px rgba(126, 95, 65, 0.24),
+    inset 1px 0 0 rgba(255, 252, 245, 0.72);
+}
+
+.diary-page-right {
+  box-shadow:
+    inset 28px 0 36px -14px rgba(42, 22, 11, 0.5),
+    inset -4px 0 10px -4px rgba(126, 95, 65, 0.24),
+    inset -1px 0 0 rgba(255, 252, 245, 0.72);
+}
+
+/* Mobile single-page edge shading */
+.diary-page-single {
+  box-shadow:
+    inset 16px 0 24px -12px rgba(42, 22, 11, 0.34),
+    inset -6px 0 12px -6px rgba(126, 95, 65, 0.22);
+}
+
+/* Visible center binding crease / page divider for 2-page desktop spread */
+.diary-spine-divider {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(46, 25, 13, 0.16) 24%,
+    rgba(32, 16, 8, 0.44) 47%,
+    rgba(22, 10, 5, 0.62) 50%,
+    rgba(255, 248, 236, 0.42) 52%,
+    rgba(46, 25, 13, 0.22) 64%,
+    transparent 100%
+  );
+}
+
+/* Visible stacked paper edges on left & right of open diary */
+.diary-stack-left {
+  background: repeating-linear-gradient(90deg, #d6c4a9 0px, #f1e5d2 1.5px, #cbb697 2.5px);
+}
+
+.diary-stack-right {
+  background: repeating-linear-gradient(90deg, #cbb697 0px, #f1e5d2 1.5px, #d6c4a9 2.5px);
+}
+
+/* Zero-flicker GPU layer promotion for @gullabs/react-flipbook leaves */
+.flipbook-no-flicker,
+.flipbook-no-flicker .stf__parent,
+.flipbook-no-flicker .stf__wrapper,
+.flipbook-no-flicker .stf__block,
+.flipbook-no-flicker .stf__item {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flipbook-no-flicker .stf__wrapper .stf__item {
+  background-color: #f6ede0;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* Realistic translucent washi tape */
+.washi-tape {
+  position: absolute;
+  height: 16px;
+  width: 56px;
+  opacity: 0.88;
+  box-shadow: 0 1px 2px rgba(45, 28, 18, 0.18);
+  clip-path: polygon(0% 8%, 4% 0%, 96% 4%, 100% 0%, 98% 94%, 94% 100%, 6% 96%, 0% 100%);
+}
+
+/* Perspective wrappers for envelope & realistic 3D hinged diary cover */
+.envelope-stage,
+.diary-cover-stage {
+  perspective: 1800px;
+}
+
+.envelope-flap-3d {
+  transform-style: preserve-3d;
+  transform-origin: top center;
+}
+
+.diary-hinge-cover {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+}
+
+.diary-cover-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.diary-cover-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+/* Gentle breathing hover aura on realistic wax seal */
+@keyframes sealGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 10px 18px rgba(42, 10, 16, 0.55));
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 12px 24px rgba(198, 154, 87, 0.45));
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+.animate-seal-glow {
+  animation: sealGlow 2.8s ease-in-out infinite;
+}
+
+/* Cute bouncing heart dots for fake PIN loading */
+@keyframes heartBounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.88);
+    opacity: 0.5;
+  }
+  40% {
+    transform: translateY(-7px) scale(1.18);
+    opacity: 1;
+  }
+}
+
+.animate-heart-bounce-1 {
+  animation: heartBounce 0.9s ease-in-out infinite;
+}
+.animate-heart-bounce-2 {
+  animation: heartBounce 0.9s ease-in-out 0.15s infinite;
+}
+.animate-heart-bounce-3 {
+  animation: heartBounce 0.9s ease-in-out 0.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-seal-glow,
+  .animate-heart-bounce-1,
+  .animate-heart-bounce-2,
+  .animate-heart-bounce-3 {
+    animation: none;
+  }
+}
