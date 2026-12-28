@@ -3,15 +3,20 @@
 /**
  * Lightweight audio manager for:
  * 1. Looping romantic background music from `/assets/music.mp3` (with gentle fade-in).
- * 2. Synthesized soft cotton-paper page-turn rustle via Web Audio API (zero extra asset).
+ * 2. Authentic page-turn sound from `/assets/page.mp3` (preloaded 3-voice pool with Web Audio fallback).
+ * 3. Soft warm chime for the "Press & Hold to Seal Our Promise" stamp.
  */
 
 let bgAudio: HTMLAudioElement | null = null;
+let pageTurnPool: HTMLAudioElement[] = [];
+let pageTurnCursor = 0;
 let audioCtx: AudioContext | null = null;
 let fadeTimer: number | null = null;
 let mutedState = false;
 
 const TARGET_MUSIC_VOLUME = 0.34;
+const PAGE_TURN_VOLUME = 0.58;
+const PAGE_TURN_POOL_SIZE = 3;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -37,6 +42,28 @@ function getBgAudio(): HTMLAudioElement | null {
     bgAudio.volume = 0;
   }
   return bgAudio;
+}
+
+function ensurePageTurnPool(): HTMLAudioElement[] {
+  if (typeof window === 'undefined') return [];
+  if (pageTurnPool.length === 0) {
+    pageTurnPool = Array.from({ length: PAGE_TURN_POOL_SIZE }, () => {
+      const el = new Audio('/assets/page.mp3');
+      el.preload = 'auto';
+      el.volume = PAGE_TURN_VOLUME;
+      return el;
+    });
+  }
+  return pageTurnPool;
+}
+
+export function preloadPageTurnAudio(): void {
+  const pool = ensurePageTurnPool();
+  for (const el of pool) {
+    if (el.readyState === 0) {
+      el.load();
+    }
+  }
 }
 
 function fadeAudioVolume(audio: HTMLAudioElement, toVolume: number, durationMs = 900) {
@@ -88,6 +115,10 @@ export function setAudioMuted(muted: boolean): void {
 
   if (muted) {
     fadeAudioVolume(audio, 0, 260);
+    for (const el of pageTurnPool) {
+      el.pause();
+      el.currentTime = 0;
+    }
   } else {
     audio.muted = false;
     audio
@@ -100,10 +131,9 @@ export function setAudioMuted(muted: boolean): void {
 }
 
 /**
- * Synthesizes a subtle, warm cotton-paper page-turn rustle using filtered noise.
+ * Fallback synthesized cotton-paper rustle if `/assets/page.mp3` cannot play.
  */
-export function playPageTurnRustle(): void {
-  if (mutedState) return;
+function playSynthesizedRustleFallback(): void {
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -113,7 +143,6 @@ export function playPageTurnRustle(): void {
   const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
   const data = buffer.getChannelData(0);
 
-  // Soft pink-ish noise envelope shaped like a finger brushing cotton paper
   let b0 = 0;
   let b1 = 0;
   let b2 = 0;
@@ -148,6 +177,36 @@ export function playPageTurnRustle(): void {
 
   source.start(now);
   source.stop(now + duration + 0.02);
+}
+
+/**
+ * Plays `/assets/page.mp3` whenever a diary page turns (round-robin pool for snappy rapid flips).
+ */
+export function playPageTurnRustle(): void {
+  if (mutedState) return;
+  const pool = ensurePageTurnPool();
+  if (pool.length === 0) {
+    playSynthesizedRustleFallback();
+    return;
+  }
+
+  const audio = pool[pageTurnCursor % pool.length];
+  pageTurnCursor += 1;
+
+  try {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.volume = PAGE_TURN_VOLUME;
+    audio.muted = false;
+    const promise = audio.play();
+    if (promise) {
+      promise.catch(() => {
+        playSynthesizedRustleFallback();
+      });
+    }
+  } catch {
+    playSynthesizedRustleFallback();
+  }
 }
 
 /**

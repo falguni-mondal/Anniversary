@@ -223,15 +223,25 @@ export function SealedLetterStage({ onEnterDiary }: SealedLetterStageProps) {
           ref={envelopeShellRef}
           className="envelope-stage relative w-full max-w-[360px] sm:max-w-[395px]"
         >
-          <div className="relative mx-auto aspect-[1.48/1] w-full rounded-[6px] bg-[#e9dcc7] shadow-[0_28px_64px_rgba(0,0,0,0.62),0_4px_12px_rgba(0,0,0,0.38)]">
-            <div className="absolute inset-0 overflow-hidden rounded-[6px] bg-[#dfd0b8]">
-              <div className="h-full w-full opacity-35 [background-image:radial-gradient(#9b7d60_0.75px,transparent_0.75px)] [background-size:12px_12px]" />
+          {/* Realistic 300gsm handmade cotton-rag envelope resting on walnut desk */}
+          <div className="envelope-paper relative mx-auto aspect-[1.48/1] w-full rounded-[5px] shadow-[0_2px_5px_rgba(0,0,0,0.68),0_18px_36px_rgba(0,0,0,0.58),0_42px_84px_rgba(0,0,0,0.66)] ring-1 ring-[#fff8ec]/35">
+            {/* Inner pocket lining with vintage weave & recessed interior shadow */}
+            <div className="absolute inset-0 overflow-hidden rounded-[5px] bg-[#d6c2a5]">
+              <div
+                className="h-full w-full opacity-40"
+                style={{
+                  backgroundImage:
+                    'repeating-linear-gradient(45deg, rgba(114,82,56,0.16) 0px, rgba(114,82,56,0.16) 1px, transparent 1px, transparent 9px), repeating-linear-gradient(-45deg, rgba(114,82,56,0.14) 0px, rgba(114,82,56,0.14) 1px, transparent 1px, transparent 9px)',
+                }}
+              />
+              <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#3d2516]/32 via-[#3d2516]/10 to-transparent" />
             </div>
 
+            {/* Folded inner letter tucked inside the pocket */}
             <div
               ref={letterSheetRef}
               aria-hidden="true"
-              className="paper-grain absolute inset-x-4 top-3 bottom-3 z-10 rounded-[4px] border border-[#dfcfb6] p-4 shadow-md"
+              className="paper-grain absolute inset-x-4 top-3 bottom-3 z-10 rounded-[3px] border border-[#d6c3a6] p-4 shadow-[0_4px_14px_rgba(38,22,12,0.28)]"
             >
               <p className="font-script text-xl text-wax">{letter.salutation}</p>
               <div className="mt-2 space-y-2 opacity-40">
@@ -241,61 +251,139 @@ export function SealedLetterStage({ onEnterDiary }: SealedLetterStageProps) {
               </div>
             </div>
 
+            {/* Left side flap — catches warm top-left candlelight */}
             <div
               aria-hidden="true"
-              className="paper-grain pointer-events-none absolute inset-0 z-20 rounded-[6px]"
+              className="envelope-paper pointer-events-none absolute inset-0 z-20 rounded-[5px]"
               style={{
                 clipPath: 'polygon(0 0, 50% 54%, 0 100%)',
-                filter: 'brightness(0.96)',
+                boxShadow: 'inset 2px 0 6px rgba(255,250,240,0.45)',
               }}
-            />
+            >
+              <div className="h-full w-full bg-gradient-to-br from-[#fffaf0]/32 via-transparent to-[#6b4b32]/16" />
+            </div>
+
+            {/* Right side flap — softly shaded away from key light */}
             <div
               aria-hidden="true"
-              className="paper-grain pointer-events-none absolute inset-0 z-20 rounded-[6px]"
+              className="envelope-paper pointer-events-none absolute inset-0 z-20 rounded-[5px]"
               style={{
                 clipPath: 'polygon(100% 0, 50% 54%, 100% 100%)',
-                filter: 'brightness(0.93)',
+                filter: 'brightness(0.94)',
               }}
-            />
+            >
+              <div className="h-full w-full bg-gradient-to-bl from-[#5c3e28]/14 via-transparent to-[#3a2315]/22" />
+            </div>
 
+            {/* Bottom pocket flap with cast seam shadow & paper thickness bevel */}
             <div
               aria-hidden="true"
-              className="paper-grain pointer-events-none absolute inset-0 z-20 rounded-[6px] border-b border-[#d5c3a8]"
-              style={{
-                clipPath: 'polygon(0 100%, 50% 48%, 100% 100%)',
-                boxShadow: 'inset 0 6px 14px rgba(72,49,33,0.12)',
-              }}
-            />
-
-            <div className="pointer-events-none absolute right-4 bottom-3 z-20 text-right">
-              <p className="font-handwriting text-base text-ink-muted">For my Khepi ♥</p>
-            </div>
-
-            <div
-              ref={topFlapRef}
-              className="envelope-flap-3d pointer-events-none absolute inset-x-0 top-0 z-30 h-[62%] w-full"
+              className="pointer-events-none absolute inset-0 z-20 drop-shadow-[0_-3px_6px_rgba(44,24,12,0.2)]"
             >
               <div
-                className="paper-grain h-full w-full rounded-t-[6px]"
+                className="envelope-paper h-full w-full rounded-b-[5px]"
                 style={{
-                  clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                  filter: 'drop-shadow(0 8px 10px rgba(45,28,18,0.24))',
+                  clipPath: 'polygon(0 100%, 46.5% 49.5%, 50% 47.5%, 53.5% 49.5%, 100% 100%)',
+                  boxShadow: 'inset 0 -3px 10px rgba(62,39,23,0.18)',
                 }}
-              />
+              >
+                <div className="h-full w-full bg-gradient-to-t from-[#6a4a31]/16 via-transparent to-[#fffaf0]/30" />
+              </div>
             </div>
 
+            {/* Subtle physical paper-fold crease lines & edge highlights */}
+            <svg
+              viewBox="0 0 395 267"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M1 266 L184 132 Q197.5 123 211 132 L394 266"
+                stroke="#fffaf0"
+                strokeOpacity="0.62"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M1 267 L184 133 Q197.5 124 211 133 L394 267"
+                stroke="#6b4b32"
+                strokeOpacity="0.22"
+                strokeWidth="1"
+              />
+              <path
+                d="M1 1 L197.5 144 M394 1 L197.5 144"
+                stroke="#5c3d26"
+                strokeOpacity="0.16"
+                strokeWidth="1"
+              />
+            </svg>
+
+            {/* Handwritten address note on the bottom-right corner */}
+            <div className="pointer-events-none absolute right-4 bottom-3 z-20 text-right">
+              <p className="font-handwriting text-base text-[#523929]/90 drop-shadow-[0_1px_0_rgba(255,250,242,0.7)]">
+                For my Khepi ♥
+              </p>
+            </div>
+
+            {/* Top closing flap — exact same 3D hinge for zero-glitch opening, upgraded with rounded apex & deep paper shadow */}
+            <div
+              ref={topFlapRef}
+              className="envelope-flap-3d pointer-events-none absolute inset-x-0 top-0 z-30 h-[62%] w-full drop-shadow-[0_11px_12px_rgba(32,16,8,0.34)] drop-shadow-[0_3px_4px_rgba(32,16,8,0.22)]"
+            >
+              <div
+                className="envelope-paper relative h-full w-full rounded-t-[5px]"
+                style={{
+                  clipPath:
+                    'polygon(0 0, 100% 0, 55% 94.5%, 52.2% 98.5%, 50% 99.6%, 47.8% 98.5%, 45% 94.5%)',
+                }}
+              >
+                {/* Candlelight directional shading across top flap plane */}
+                <div className="h-full w-full bg-gradient-to-b from-[#fffdf8]/50 via-transparent to-[#7c593c]/18" />
+                {/* Crisp top-edge fold highlight */}
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#fffdf8]/40 via-[#fffdf8]/80 to-[#fffdf8]/35" />
+                {/* Subtle blind-debossed diagonal border inside flap */}
+                <svg
+                  viewBox="0 0 395 166"
+                  fill="none"
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M14 5 L197.5 154 L381 5"
+                    stroke="#8a684a"
+                    strokeOpacity="0.22"
+                    strokeWidth="1"
+                  />
+                  <path
+                    d="M14 6 L197.5 155 L381 6"
+                    stroke="#fffaf0"
+                    strokeOpacity="0.55"
+                    strokeWidth="1"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Grounded crimson wax seal button */}
             <button
               ref={sealButtonRef}
               type="button"
               onClick={handleSealTap}
               disabled={isOpening}
               aria-label="Tap on seal to unlock your anniversary letter"
-              className="animate-seal-glow absolute top-[55%] left-1/2 z-40 h-[104px] w-[104px] cursor-pointer rounded-full bg-transparent p-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:h-[124px] sm:w-[124px]"
+              className="animate-seal-glow absolute top-[56%] left-1/2 z-40 h-[104px] w-[104px] cursor-pointer rounded-full bg-transparent p-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:h-[124px] sm:w-[124px]"
             >
+              {/* Soft melted-wax contact shadow against cotton paper */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-3 rounded-full bg-[#240b0e]/35 blur-[6px] translate-y-1.5"
+              />
               <img
                 src="/assets/wax-seal.png"
                 alt="Crimson wax seal stamped Anniversary Estd. 2023"
-                className="pointer-events-none h-full w-full object-contain"
+                className="pointer-events-none relative h-full w-full object-contain"
                 draggable={false}
               />
             </button>

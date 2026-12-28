@@ -4,9 +4,10 @@ import HTMLFlipBook, { type BookSnapshot, type FlipBookHandle } from '@gullabs/r
 import gsap from 'gsap';
 import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CoverNerdStickers } from '@/components/diary/CoverNerdStickers';
 import { DiaryPageSheet } from '@/components/diary/DiaryPageSheet';
 import { buildMobileLayout, type ScrapbookPhoto, STORY_MANIFEST } from '@/config/story.manifest';
-import { playPageTurnRustle } from '@/lib/audio';
+import { playPageTurnRustle, preloadPageTurnAudio } from '@/lib/audio';
 import { useStoryStore } from '@/store/story-store';
 
 interface ScrapbookDiaryProps {
@@ -82,6 +83,13 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
     seal.decode?.().catch(() => {});
     preloaded.push(seal);
 
+    const lockCouple = new window.Image();
+    lockCouple.src = '/assets/lock-couple.webp';
+    lockCouple.decode?.().catch(() => {});
+    preloaded.push(lockCouple);
+
+    preloadPageTurnAudio();
+
     return () => {
       preloaded.length = 0;
     };
@@ -133,7 +141,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
           duration: 0.5,
           ease: 'power2.inOut',
         },
-        '+=0.25',
+        '+=0.65',
       )
       .to(
         coverEl,
@@ -406,25 +414,85 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
               isMobile ? 'w-[min(92vw,392px)]' : 'w-1/2 max-w-[520px]'
             }`}
           >
-            <div className="diary-sheet relative aspect-[46/60] w-full rounded-r-xl rounded-l-sm border-y-4 border-r-4 border-[#462a1d] shadow-[0_24px_60px_rgba(0,0,0,0.68)]">
-              <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#2c170e] via-[#5a3726] to-transparent" />
+            {/* Physical 3D hardcover volume: page block edges + cast desk shadow */}
+            <div className="diary-sheet relative aspect-[46/60] w-full rounded-r-xl rounded-l-[4px] border-y-4 border-r-4 border-[#351b11] shadow-[0_6px_12px_rgba(0,0,0,0.72),0_28px_64px_rgba(0,0,0,0.78),6px_8px_0_-2px_#e4d3b8,8px_10px_0_-2px_#2f170e]">
+              {/* Exposed right-edge stacked paper pages beneath cover overhang */}
+              <div
+                aria-hidden="true"
+                className="diary-stack-right pointer-events-none absolute inset-y-1.5 -right-[6px] w-[6px] rounded-r-[2px] border-y border-r border-[#8a6d4f]/50 shadow-inner"
+              />
+              <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#1f0f08] via-[#4d2c1c] to-transparent" />
 
               <div ref={frontCoverRef} className="diary-hinge-cover absolute inset-0">
-                <div className="diary-cover-face diary-leather absolute inset-0 flex flex-col items-center justify-center rounded-r-xl rounded-l-sm border border-[#c89d58]/50 shadow-[8px_12px_28px_rgba(0,0,0,0.55)]">
-                  <div className="pointer-events-none absolute inset-3 rounded-lg border border-dashed border-[#c89d58]/55" />
-                  <div className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#26140c] via-[#5d3a27]/60 to-transparent" />
-                  <img
-                    src="/assets/wax-seal.png"
-                    alt=""
-                    className="mb-4 h-24 w-24 object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.55)]"
+                <div className="diary-cover-face diary-leather absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-r-xl rounded-l-[4px] border border-[#c89d58]/40 shadow-[10px_16px_34px_rgba(0,0,0,0.68),inset_0_1px_1px_rgba(255,236,204,0.28)]">
+                  {/* Warm overhead candlelight leather specular sheen */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(128deg,rgba(255,234,202,0.14)_0%,rgba(255,234,202,0.03)_36%,transparent_54%,rgba(8,3,1,0.34)_100%)]"
                   />
-                  <p className="font-script text-4xl text-[#f4dfbc] sm:text-5xl">Our Story</p>
-                  <p className="mt-2 font-serif text-xs uppercase tracking-[0.28em] text-[#d4af68]">
-                    Estd. 2023
-                  </p>
+
+                  {/* 3D Cylindrical Leather Bookbinder Spine + Hinge Groove + 5 Raised Spine Bands */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 sm:w-7"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #160904 0%, #5b3422 26%, #391e12 58%, #130703 82%, rgba(255,222,176,0.16) 90%, transparent 100%)',
+                    }}
+                  >
+                    {[14, 32, 50, 68, 86].map((pct) => (
+                      <span
+                        key={pct}
+                        style={{ top: `${pct}%` }}
+                        className="absolute inset-x-0 h-[5px] -translate-y-1/2 bg-gradient-to-b from-[#7a4b33]/75 via-[#2e170d]/85 to-[#0f0603]/90 shadow-[0_2px_3px_rgba(0,0,0,0.65)]"
+                      />
+                    ))}
+                  </div>
+
+                  {/* Blind-tooled recessed leather perimeter groove + saddle-stitch thread */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-3 left-7 rounded-r-lg rounded-l-[2px] border border-[#120703]/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.65),0_1px_0_rgba(255,226,184,0.14)] sm:inset-3.5 sm:left-8"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-4 left-8 rounded-r-md rounded-l-[1px] border border-dashed border-[#c89d58]/42 sm:inset-4.5 sm:left-9"
+                  />
+
+                  {/* Antiqued metallic brass corner guards with rivets (top-right & bottom-right) */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 z-30 h-9 w-9 rounded-tr-xl bg-gradient-to-bl from-[#e6c37a] via-[#b88940] to-[#6e4c1d] shadow-[inset_1px_-1px_2px_rgba(255,244,214,0.65),-2px_2px_5px_rgba(0,0,0,0.6)]"
+                    style={{
+                      clipPath: 'polygon(0 0, 100% 0, 100% 100%, 76% 100%, 76% 24%, 0 24%)',
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 bottom-0 z-30 h-9 w-9 rounded-br-xl bg-gradient-to-tl from-[#e6c37a] via-[#b88940] to-[#6e4c1d] shadow-[inset_1px_1px_2px_rgba(255,244,214,0.6),-2px_-2px_5px_rgba(0,0,0,0.6)]"
+                    style={{
+                      clipPath: 'polygon(76% 0, 100% 0, 100% 100%, 0 100%, 0 76%, 76% 76%)',
+                    }}
+                  />
+
+                  {/* 14 crisp black-and-white die-cut vinyl nerd stickers */}
+                  <CoverNerdStickers />
+
+                  {/* Centerpiece couple emblem + hot-stamped gold foil title */}
+                  <div className="relative z-20 flex flex-col items-center pl-3 text-center">
+                    <img
+                      src="/assets/lock-couple.webp"
+                      alt="Cartoon couple holding a golden padlock"
+                      className="mb-2.5 h-32 w-32 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.68)] sm:mb-3 sm:h-40 sm:w-40"
+                    />
+                    <p className="gold-foil-text font-script text-4xl sm:text-5xl">Our Story</p>
+                    <p className="gold-foil-text mt-1.5 font-serif text-xs font-semibold uppercase tracking-[0.28em]">
+                      Estd. 2023
+                    </p>
+                  </div>
                 </div>
 
-                <div className="diary-cover-back diary-endpaper absolute inset-0 rounded-l-xl rounded-r-sm border-4 border-[#462a1d] shadow-inner" />
+                <div className="diary-cover-back diary-endpaper absolute inset-0 rounded-l-xl rounded-r-sm border-4 border-[#351b11] shadow-inner" />
               </div>
             </div>
           </div>
