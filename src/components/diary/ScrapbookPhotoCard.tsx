@@ -402,12 +402,6 @@ function ScrapbookPhotoCardBase({
                   className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#f6df9d]/70 to-transparent opacity-0"
                   aria-hidden="true"
                 />
-
-                {isReal && (
-                  <span className="pointer-events-none absolute bottom-1 right-1 rounded-full bg-[#302119]/78 px-1.5 py-0.5 font-serif text-[8px] uppercase tracking-[0.14em] text-[#f9f2e6]">
-                    real
-                  </span>
-                )}
               </>
             )}
           </div>
