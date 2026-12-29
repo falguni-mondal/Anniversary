@@ -382,7 +382,7 @@ export function SealedLetterStage({ onEnterDiary }: SealedLetterStageProps) {
                 className="pointer-events-none absolute inset-3 rounded-full bg-[#240b0e]/35 blur-[6px] translate-y-1.5"
               />
               <img
-                src="/assets/wax-seal.png"
+                src="/assets/wax-seal.webp"
                 alt="Crimson wax seal stamped Anniversary Estd. 2023"
                 className="pointer-events-none relative h-full w-full object-contain"
                 draggable={false}

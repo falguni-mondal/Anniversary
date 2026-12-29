@@ -10,6 +10,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Volume2, VolumeX, X } f
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CoverNerdStickers } from '@/components/diary/CoverNerdStickers';
 import { DiaryPageSheet } from '@/components/diary/DiaryPageSheet';
+import { DiaryPaperCreatures } from '@/components/diary/DiaryPaperCreatures';
 import { buildMobileLayout, type ScrapbookPhoto, STORY_MANIFEST } from '@/config/story.manifest';
 import { playPageTurnRustle, preloadPageTurnAudio } from '@/lib/audio';
 import { useStoryStore } from '@/store/story-store';
@@ -33,7 +34,10 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   const currentPageIndex = useStoryStore((s) => s.currentPageIndex);
   const isRealMode = useStoryStore((s) => s.isRealMode);
   const isMuted = useStoryStore((s) => s.isMuted);
+  const isPromiseSealed = useStoryStore((s) => s.isPromiseSealed);
+  const isPageFlipping = useStoryStore((s) => s.isPageFlipping);
   const setCurrentPageIndex = useStoryStore((s) => s.setCurrentPageIndex);
+  const setIsPageFlipping = useStoryStore((s) => s.setPageFlipping);
   const toggleRealMode = useStoryStore((s) => s.toggleRealMode);
   const toggleMuted = useStoryStore((s) => s.toggleMuted);
 
@@ -52,6 +56,16 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   const activePage = pages[safePageIndex] ?? pages[0];
   const activeChapterIndex = activePage.chapterIndex;
   const activeChapter = chapters[activeChapterIndex] ?? chapters[0];
+
+  const visiblePages = useMemo(() => {
+    if (isMobile) {
+      return activePage ? [activePage] : [];
+    }
+    const spreadStart = safePageIndex % 2 === 0 ? safePageIndex : safePageIndex - 1;
+    const left = pages[spreadStart];
+    const right = pages[spreadStart + 1];
+    return [left, right].filter((p): p is (typeof pages)[number] => Boolean(p));
+  }, [isMobile, activePage, safePageIndex, pages]);
 
   // Detect mobile (< 768px) for 1-page-at-a-time full-screen view vs 2-page PC spread
   useEffect(() => {
@@ -84,7 +98,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
       }
     }
     const seal = new window.Image();
-    seal.src = '/assets/wax-seal.png';
+    seal.src = '/assets/wax-seal.webp';
     seal.decode?.().catch(() => {});
     preloaded.push(seal);
 
@@ -189,14 +203,19 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
     playPageTurnRustle();
   }, []);
 
-  // Fire page.mp3 immediately the moment a flip begins (instead of waiting 760ms for animation end)
+  // Fire page.mp3 & vanish overlay elements immediately the moment an actual flip or drag begins
   const handleFlipStateChange = useCallback(
     (info: FlipbookEventMap['changeState']) => {
-      if (info.state === 'flipping') {
-        triggerPageTurnSound();
+      if (info.state === 'flipping' || info.state === 'user_fold') {
+        setIsPageFlipping(true);
+        if (info.state === 'flipping') {
+          triggerPageTurnSound();
+        }
+      } else if (info.state === 'read') {
+        setIsPageFlipping(false);
       }
     },
-    [triggerPageTurnSound],
+    [setIsPageFlipping, triggerPageTurnSound],
   );
 
   const handlePageChange = useCallback(
@@ -210,22 +229,31 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
           }
         }
         setCurrentPageIndex(snapshot.page);
+        setIsPageFlipping(false);
       }
     },
-    [setCurrentPageIndex, triggerPageTurnSound],
+    [setCurrentPageIndex, setIsPageFlipping, triggerPageTurnSound],
   );
 
   const handlePrev = useCallback(() => {
+    setIsPageFlipping(true);
     flipBookRef.current?.flipPrev('bottom');
-  }, []);
+  }, [setIsPageFlipping]);
 
   const handleNext = useCallback(() => {
+    setIsPageFlipping(true);
     flipBookRef.current?.flipNext('bottom');
-  }, []);
+  }, [setIsPageFlipping]);
 
-  const handleJumpChapter = useCallback((startPageIndex: number) => {
-    flipBookRef.current?.flipToPage(startPageIndex);
-  }, []);
+  const handleJumpChapter = useCallback(
+    (startPageIndex: number) => {
+      if (startPageIndex !== lastPageRef.current) {
+        setIsPageFlipping(true);
+      }
+      flipBookRef.current?.flipToPage(startPageIndex);
+    },
+    [setIsPageFlipping],
+  );
 
   // Stable callback reference ([]) so pageElements NEVER recreate on page turn -> ZERO FLICKER!
   const handleInspectPhoto = useCallback((photo: ScrapbookPhoto) => {
@@ -248,19 +276,45 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   }, [handleNext, handlePrev, inspectedPhoto]);
 
   // Only updates when isRealMode or viewport mode changes — NEVER on page turn!
-  const pageElements = useMemo(
-    () =>
-      pages.map((page) => (
-        <DiaryPageSheet
-          key={`${isMobile ? 'm' : 'd'}-${page.pageNumber}`}
-          page={page}
-          isReal={isRealMode}
-          isSinglePage={isMobile}
-          onInspectPhoto={handleInspectPhoto}
-        />
-      )),
-    [pages, isRealMode, isMobile, handleInspectPhoto],
-  );
+  // On desktop 2-page spreads, append a matching opaque cream-parchment closing endpaper when
+  // page count is odd so the final spread is a complete 2-page pair (eliminates ch7-2 bleed on flip).
+  const pageElements = useMemo(() => {
+    const sheets = pages.map((page) => (
+      <DiaryPageSheet
+        key={`${isMobile ? 'm' : 'd'}-${page.pageNumber}`}
+        page={page}
+        isReal={isRealMode}
+        isSinglePage={isMobile}
+        onInspectPhoto={handleInspectPhoto}
+      />
+    ));
+
+    if (!isMobile && pages.length % 2 === 1) {
+      sheets.push(
+        <div
+          key="d-closing-endpaper"
+          className="diary-sheet diary-page-right relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-10 text-center text-[#302119] select-none"
+        >
+          <div
+            className="pointer-events-none absolute inset-2.5 rounded-[4px] border-[1.5px] border-dashed border-[#6b4c38]/42"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex flex-col items-center gap-3 opacity-85">
+            <span className="font-serif text-[10px] uppercase tracking-[0.28em] text-[#8f2232]">
+              Chapter VIII &amp; Beyond
+            </span>
+            <div className="h-px w-16 bg-[#c89d58]/60" />
+            <p className="max-w-[230px] font-handwriting text-[22px] leading-snug text-[#4d3324]">
+              Saved for all the mornings, trips &amp; lifetimes we haven&apos;t lived yet…
+            </p>
+            <span className="mt-1 font-script text-[26px] text-[#8f2232]">Always Yours ♥</span>
+          </div>
+        </div>,
+      );
+    }
+
+    return sheets;
+  }, [pages, isRealMode, isMobile, handleInspectPhoto]);
 
   const spreadLabel = useMemo(() => {
     if (isMobile) {
@@ -420,6 +474,15 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
             <div
               className="diary-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] md:block"
               aria-hidden="true"
+            />
+
+            {/* Layered Paper-Craft Flying Butterflies, Peacock Feather, Flowers, Leaves & Origami Plane */}
+            <DiaryPaperCreatures
+              visiblePages={visiblePages}
+              isMobile={isMobile}
+              isOpeningCover={isOpeningCover}
+              isPageFlipping={isPageFlipping}
+              isPromiseSealed={isPromiseSealed}
             />
           </div>
 

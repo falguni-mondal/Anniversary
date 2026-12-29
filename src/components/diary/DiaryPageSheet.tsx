@@ -97,9 +97,23 @@ const BURST_HEARTS = [
   { id: 'h10', x: 0, y: -92, r: 4, d: 260, color: '#d4a359', size: 14 },
 ] as const;
 
-function ClosingVowSection() {
+function ClosingVowSection({
+  pageNumber,
+  isSinglePage,
+}: {
+  pageNumber: number;
+  isSinglePage: boolean;
+}) {
   const isPromiseSealed = useStoryStore((s) => s.isPromiseSealed);
   const sealPromise = useStoryStore((s) => s.sealPromise);
+  const currentPageIndex = useStoryStore((s) => s.currentPageIndex);
+  const isPageFlipping = useStoryStore((s) => s.isPageFlipping);
+
+  // Immediately hide the wax seal when flipping away so it never ghosts onto the previous page
+  const isOnClosingVow = isSinglePage
+    ? currentPageIndex === pageNumber - 1
+    : currentPageIndex >= pageNumber - 2;
+  const showSeal = isOnClosingVow && !isPageFlipping;
   const [progress, setProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [showBurst, setShowBurst] = useState(false);
@@ -227,7 +241,11 @@ function ClosingVowSection() {
       </p>
 
       {/* Interactive Press & Hold Wax Seal */}
-      <div className="relative mt-4 flex flex-col items-center">
+      <div
+        className={`relative mt-4 flex flex-col items-center transition-opacity duration-100 ease-out ${
+          showSeal ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
         {showBurst && (
           <div className="pointer-events-none absolute top-1/2 left-1/2 z-20" aria-hidden="true">
             {BURST_HEARTS.map((h) => (
@@ -313,7 +331,7 @@ function ClosingVowSection() {
           </svg>
 
           <img
-            src="/assets/wax-seal.png"
+            src="/assets/wax-seal.webp"
             alt="Anniversary wax seal"
             loading="eager"
             decoding="sync"
@@ -511,7 +529,7 @@ const DiaryPageSheetBase = forwardRef<HTMLDivElement, DiaryPageSheetProps>(funct
 
       {/* Closing Vow Page */}
       {page.isClosingVowPage ? (
-        <ClosingVowSection />
+        <ClosingVowSection pageNumber={page.pageNumber} isSinglePage={isSinglePage} />
       ) : (
         <div className="relative z-10 flex h-full w-full flex-col overflow-hidden px-5 pt-4 pb-6">
           {/* Clean heading zone — completely free of overlapping doodles */}

@@ -9,11 +9,13 @@ interface StoryState {
   isRealMode: boolean;
   isMuted: boolean;
   isPromiseSealed: boolean;
+  isPageFlipping: boolean;
   setStage: (stage: ExperienceStage) => void;
   setCurrentPageIndex: (pageIndex: number) => void;
   toggleRealMode: () => void;
   toggleMuted: () => void;
   sealPromise: () => void;
+  setPageFlipping: (flipping: boolean) => void;
 }
 
 export const useStoryStore = create<StoryState>((set) => ({
@@ -22,6 +24,7 @@ export const useStoryStore = create<StoryState>((set) => ({
   isRealMode: false,
   isMuted: false,
   isPromiseSealed: false,
+  isPageFlipping: false,
   setStage: (stage) => set({ stage }),
   setCurrentPageIndex: (pageIndex) => set({ currentPageIndex: pageIndex }),
   toggleRealMode: () => set((state) => ({ isRealMode: !state.isRealMode })),
@@ -32,4 +35,5 @@ export const useStoryStore = create<StoryState>((set) => ({
       return { isMuted: nextMuted };
     }),
   sealPromise: () => set({ isPromiseSealed: true }),
+  setPageFlipping: (flipping) => set({ isPageFlipping: flipping }),
 }));
