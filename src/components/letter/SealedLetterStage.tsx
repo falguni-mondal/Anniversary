@@ -44,7 +44,6 @@ export function SealedLetterStage({ onEnterDiary }: SealedLetterStageProps) {
     };
   }, []);
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const envelopeSectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const envelopeShellRef = useRef<HTMLDivElement>(null);
@@ -182,10 +181,7 @@ export function SealedLetterStage({ onEnterDiary }: SealedLetterStageProps) {
   const { envelope, letter } = STORY_MANIFEST;
 
   return (
-    <main
-      ref={containerRef}
-      className="desk-backdrop relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6"
-    >
+    <main className="desk-backdrop relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(249,243,232,0.06)_0%,transparent_65%)]"

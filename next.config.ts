@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [{ protocol: 'https', hostname: '*.r2.dev' }],
   },
   experimental: {
     optimizePackageImports: ['gsap', 'lucide-react'],

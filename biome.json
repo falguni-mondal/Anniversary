@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/.next", "!**/public/basis", "!**/docs"]
+    "includes": ["**", "!**/node_modules", "!**/.next"]
   },
   "css": {
     "parser": {

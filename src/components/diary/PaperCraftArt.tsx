@@ -5,8 +5,7 @@ import { useId } from 'react';
 /**
  * Botanical-grade layered paper-craft SVG artwork designed to clearly stand apart
  * from the diary's hand-drawn ink doodles:
- * 1. PaperPeacockFeatherSvg — Ultra-detailed Morpankh with 48 individual iridescent barb strands,
- *    wispy stem flue filaments, 5-ring metallic ocellus eye, and curved ivory-gold rachis.
+ * 1. PaperPeacockFeatherSvg — Matte 250gsm cut-paper Morpankh rendered from a transparent WebP cutout.
  * 2. PaperButterflyWingSvg & PaperButterflyBodySvg — Real-life swallowtail-monarch wings with
  *    anatomical venation cells, scalloped rims, marginal pearls, and 8 watercolor palettes.
  * 3. PaperFlowerSvg — 4 full multi-layered botanical paper flowers (rose, lotus, cosmos, marigold)

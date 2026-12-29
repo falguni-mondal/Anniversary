@@ -367,25 +367,6 @@ export function ScrapbookDoodle({ kind, className = 'w-10 h-10' }: DoodleProps) 
         </svg>
       );
 
-    case 'kiss':
-      return (
-        <svg viewBox="0 0 72 48" fill="none" className={className} aria-hidden="true">
-          <path
-            d="M10 24C18 14 28 14 36 20C44 14 54 14 62 24C54 35 44 37 36 37C28 37 18 35 10 24Z"
-            fill="#D93855"
-            stroke="#2D201A"
-            strokeWidth="2.1"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M14 24C24 27 48 27 58 24"
-            stroke="#2D201A"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
-
     case 'hearttrail':
       return (
         <svg viewBox="0 0 64 80" fill="none" className={className} aria-hidden="true">
@@ -664,18 +645,11 @@ export function HandDrawnArrow({
   color = '#b81d3a',
   className = 'w-6 h-6',
 }: {
-  direction?: 'up-left' | 'up-right' | 'down-left' | 'down-right';
+  direction?: 'up-left' | 'up-right';
   color?: string;
   className?: string;
 }) {
-  const rotation =
-    direction === 'up-left'
-      ? 'rotate-0'
-      : direction === 'up-right'
-        ? 'scale-x-[-1]'
-        : direction === 'down-left'
-          ? 'scale-y-[-1]'
-          : 'scale-x-[-1] scale-y-[-1]';
+  const rotation = direction === 'up-right' ? 'scale-x-[-1]' : 'rotate-0';
 
   return (
     <svg viewBox="0 0 36 36" fill="none" className={`${className} ${rotation}`} aria-hidden="true">

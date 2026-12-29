@@ -16,7 +16,6 @@ export type DoodleKind =
   | 'lovechat'
   | 'lovecalendar'
   | 'lovecupcake'
-  | 'kiss'
   | 'hearttrail'
   | 'hearts'
   | 'lotus'
@@ -168,7 +167,6 @@ function inkToneForId(id: string): InkTone {
 function p(
   id: string,
   caption: string,
-  _legacyAspect: 'portrait' | 'landscape',
   tiltDeg: number,
   tapeTone: TapeTone,
   arrowDir: 'up-left' | 'up-right' = 'up-left',
@@ -237,7 +235,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'sparkle',
         'hearttrail',
       ],
-      photos: [p('ch1-1', 'our very first meet in ISKCON!', 'portrait', -2.0, 'rose', 'up-left')],
+      photos: [p('ch1-1', 'our very first meet in ISKCON!', -2.0, 'rose', 'up-left')],
     },
     {
       pageNumber: 2,
@@ -256,8 +254,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'heartlock',
       ],
       photos: [
-        p('ch1-2', '1st meet — still shy around you', 'portrait', -1.8, 'gold', 'up-left'),
-        p('ch1-3', 'walking around ISKCON together', 'portrait', 2.0, 'cream', 'up-right'),
+        p('ch1-2', '1st meet — still shy around you', -1.8, 'gold', 'up-left'),
+        p('ch1-3', 'walking around ISKCON together', 2.0, 'cream', 'up-right'),
       ],
     },
     {
@@ -277,8 +275,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'ribbon',
       ],
       photos: [
-        p('ch1-4', 'that first nervous giggle ♥', 'portrait', 1.7, 'sage', 'up-right'),
-        p('ch1-5', 'caught looking right at you', 'portrait', -2.0, 'rose', 'up-left'),
+        p('ch1-4', 'that first nervous giggle ♥', 1.7, 'sage', 'up-right'),
+        p('ch1-5', 'caught looking right at you', -2.0, 'rose', 'up-left'),
       ],
     },
     {
@@ -298,8 +296,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'hearts',
       ],
       photos: [
-        p('ch1-6', 'standing close at our 1st meet', 'portrait', -1.6, 'gold', 'up-left'),
-        p('ch1-7', 'our favorite 1st meet click!', 'portrait', 1.9, 'cream', 'up-right'),
+        p('ch1-6', 'standing close at our 1st meet', -1.6, 'gold', 'up-left'),
+        p('ch1-7', 'our favorite 1st meet click!', 1.9, 'cream', 'up-right'),
       ],
     },
     {
@@ -318,7 +316,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
         'lotus',
       ],
-      photos: [p('ch1-8', 'didn’t want our 1st meet to end', 'portrait', -1.8, 'rose', 'up-left')],
+      photos: [p('ch1-8', 'didn’t want our 1st meet to end', -1.8, 'rose', 'up-left')],
     },
     {
       pageNumber: 6,
@@ -336,7 +334,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'sparkle',
         'ribbon',
       ],
-      photos: [p('ch1-9', 'last 1st meet click before home', 'portrait', 1.6, 'sage', 'up-right')],
+      photos: [p('ch1-9', 'last 1st meet click before home', 1.6, 'sage', 'up-right')],
     },
 
     // =========================================================================
@@ -360,8 +358,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'lovecoffee',
       ],
       photos: [
-        p('ch2-7', 'another peaceful time at ISKCON', 'portrait', -1.9, 'rose', 'up-left'),
-        p('ch2-1', 'back at our favorite temple ♥', 'portrait', 2.0, 'gold', 'up-right'),
+        p('ch2-7', 'another peaceful time at ISKCON', -1.9, 'rose', 'up-left'),
+        p('ch2-1', 'back at our favorite temple ♥', 2.0, 'gold', 'up-right'),
       ],
     },
     {
@@ -381,8 +379,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'ribbon',
       ],
       photos: [
-        p('ch2-6', 'another ISKCON click of us', 'portrait', 1.6, 'cream', 'up-right'),
-        p('ch2-5', 'always blessed with you here', 'portrait', -2.0, 'sage', 'up-left'),
+        p('ch2-6', 'another ISKCON click of us', 1.6, 'cream', 'up-right'),
+        p('ch2-5', 'always blessed with you here', -2.0, 'sage', 'up-left'),
       ],
     },
     {
@@ -402,8 +400,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'music',
       ],
       photos: [
-        p('ch2-2', 'sunny July day out together', 'portrait', -1.7, 'gold', 'up-left'),
-        p('ch2-12', 'movies together — best seats!', 'portrait', 1.8, 'rose', 'up-right'),
+        p('ch2-2', 'sunny July day out together', -1.7, 'gold', 'up-left'),
+        p('ch2-12', 'movies together — best seats!', 1.8, 'rose', 'up-right'),
       ],
     },
     {
@@ -423,8 +421,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
       ],
       photos: [
-        p('ch2-11', 'movies together, watching you more', 'portrait', 1.9, 'cream', 'up-right'),
-        p('ch2-4', 'movie date giggles ♥', 'portrait', -1.8, 'sage', 'up-left'),
+        p('ch2-11', 'movies together, watching you more', 1.9, 'cream', 'up-right'),
+        p('ch2-4', 'movie date giggles ♥', -1.8, 'sage', 'up-left'),
       ],
     },
     {
@@ -444,8 +442,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'music',
       ],
       photos: [
-        p('ch2-10', 'movies together — interval click!', 'portrait', -1.6, 'rose', 'up-left'),
-        p('ch2-9', 'cozy cinema vibes with you', 'portrait', 2.0, 'gold', 'up-right'),
+        p('ch2-10', 'movies together — interval click!', -1.6, 'rose', 'up-left'),
+        p('ch2-9', 'cozy cinema vibes with you', 2.0, 'gold', 'up-right'),
       ],
     },
     {
@@ -465,8 +463,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'sparkle',
       ],
       photos: [
-        p('ch2-8', 'after the movie — still smiling', 'portrait', 1.6, 'sage', 'up-right'),
-        p('ch2-3', 'last click from our movie day!', 'portrait', -1.9, 'cream', 'up-left'),
+        p('ch2-8', 'after the movie — still smiling', 1.6, 'sage', 'up-right'),
+        p('ch2-3', 'last click from our movie day!', -1.9, 'cream', 'up-left'),
       ],
     },
 
@@ -490,9 +488,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'stars',
         'heartbanner',
       ],
-      photos: [
-        p('ch3-1', 'your alta makha paa — stole my heart!', 'portrait', -1.8, 'rose', 'up-left'),
-      ],
+      photos: [p('ch3-1', 'your alta makha paa — stole my heart!', -1.8, 'rose', 'up-left')],
     },
     {
       pageNumber: 14,
@@ -510,9 +506,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'flower',
         'ribbon',
       ],
-      photos: [
-        p('ch3-2', 'had to keep another click of your alta ♥', 'portrait', 1.9, 'gold', 'up-right'),
-      ],
+      photos: [p('ch3-2', 'had to keep another click of your alta ♥', 1.9, 'gold', 'up-right')],
     },
 
     // =========================================================================
@@ -535,9 +529,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'flower',
         'butterfly',
       ],
-      photos: [
-        p('ch4-1', 'my birthday gift from you — treasured!', 'portrait', -1.7, 'gold', 'up-left'),
-      ],
+      photos: [p('ch4-1', 'my birthday gift from you — treasured!', -1.7, 'gold', 'up-left')],
     },
     {
       pageNumber: 16,
@@ -555,7 +547,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'hearttrail',
         'hearts',
       ],
-      photos: [p('ch4-2', 'such a sweet gift for me ♥', 'landscape', 1.6, 'rose', 'up-right')],
+      photos: [p('ch4-2', 'such a sweet gift for me ♥', 1.6, 'rose', 'up-right')],
     },
 
     // =========================================================================
@@ -578,16 +570,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'stars',
         'heartlock',
       ],
-      photos: [
-        p(
-          'ch5-1',
-          'a starry evening — never forgetting this!',
-          'portrait',
-          -1.8,
-          'rose',
-          'up-left',
-        ),
-      ],
+      photos: [p('ch5-1', 'a starry evening — never forgetting this!', -1.8, 'rose', 'up-left')],
     },
     {
       pageNumber: 18,
@@ -606,8 +589,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
       ],
       photos: [
-        p('ch5-21', 'date at our favorite little spot ♥', 'portrait', 1.7, 'gold', 'up-right'),
-        p('ch5-5', 'date beside your institution!', 'portrait', -1.9, 'sage', 'up-left'),
+        p('ch5-21', 'date at our favorite little spot ♥', 1.7, 'gold', 'up-right'),
+        p('ch5-5', 'date beside your institution!', -1.9, 'sage', 'up-left'),
       ],
     },
     {
@@ -627,8 +610,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
       ],
       photos: [
-        p('ch5-11', 'wandering through Durgapur Haat', 'portrait', -1.9, 'rose', 'up-left'),
-        p('ch5-12', 'Durgapur Haat smiles with you', 'portrait', 1.8, 'cream', 'up-right'),
+        p('ch5-11', 'wandering through Durgapur Haat', -1.9, 'rose', 'up-left'),
+        p('ch5-12', 'Durgapur Haat smiles with you', 1.8, 'cream', 'up-right'),
       ],
     },
     {
@@ -648,8 +631,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'lovecupcake',
       ],
       photos: [
-        p('ch5-14', 'Durgapur Haat — favorite corner', 'landscape', 1.6, 'gold', 'up-right'),
-        p('ch5-15', 'laughing at Durgapur Haat!', 'landscape', -1.8, 'sage', 'up-left'),
+        p('ch5-14', 'Durgapur Haat — favorite corner', 1.6, 'gold', 'up-right'),
+        p('ch5-15', 'laughing at Durgapur Haat!', -1.8, 'sage', 'up-left'),
       ],
     },
     {
@@ -669,8 +652,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'lovepotion',
       ],
       photos: [
-        p('ch5-16', 'Durgapur Haat candid moment', 'portrait', -1.7, 'rose', 'up-left'),
-        p('ch5-17', 'Durgapur Haat — happiest eyes ♥', 'portrait', 1.9, 'gold', 'up-right'),
+        p('ch5-16', 'Durgapur Haat candid moment', -1.7, 'rose', 'up-left'),
+        p('ch5-17', 'Durgapur Haat — happiest eyes ♥', 1.9, 'gold', 'up-right'),
       ],
     },
     {
@@ -690,8 +673,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'loveletter',
       ],
       photos: [
-        p('ch5-2', 'Durgapur Haat — best afternoon', 'portrait', 1.6, 'cream', 'up-right'),
-        p('ch5-6', 'one more at Durgapur Haat!', 'portrait', -1.8, 'sage', 'up-left'),
+        p('ch5-2', 'Durgapur Haat — best afternoon', 1.6, 'cream', 'up-right'),
+        p('ch5-6', 'one more at Durgapur Haat!', -1.8, 'sage', 'up-left'),
       ],
     },
     {
@@ -711,8 +694,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'music',
       ],
       photos: [
-        p('ch5-18', 'our shadows together', 'portrait', -1.7, 'rose', 'up-left'),
-        p('ch5-19', 'shadows showing us side by side', 'portrait', 1.9, 'gold', 'up-right'),
+        p('ch5-18', 'our shadows together', -1.7, 'rose', 'up-left'),
+        p('ch5-19', 'shadows showing us side by side', 1.9, 'gold', 'up-right'),
       ],
     },
     {
@@ -732,8 +715,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'lovechat',
       ],
       photos: [
-        p('ch5-8', 'painting your nail polish 💅♥', 'portrait', 1.8, 'rose', 'up-right'),
-        p('ch5-7', 'joker me making you laugh!', 'portrait', -1.7, 'cream', 'up-left'),
+        p('ch5-8', 'painting your nail polish 💅♥', 1.8, 'rose', 'up-right'),
+        p('ch5-7', 'joker me making you laugh!', -1.7, 'cream', 'up-left'),
       ],
     },
     {
@@ -753,8 +736,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'music',
       ],
       photos: [
-        p('ch5-9', 'laughing together endlessly', 'portrait', -1.9, 'sage', 'up-left'),
-        p('ch5-20', 'just having fun with you!', 'portrait', 1.7, 'gold', 'up-right'),
+        p('ch5-9', 'laughing together endlessly', -1.9, 'sage', 'up-left'),
+        p('ch5-20', 'just having fun with you!', 1.7, 'gold', 'up-right'),
       ],
     },
     {
@@ -774,8 +757,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
       ],
       photos: [
-        p('ch5-10', 'loving you — my whole world', 'portrait', 1.6, 'rose', 'up-right'),
-        p('ch5-13', 'always together like this', 'landscape', -1.8, 'cream', 'up-left'),
+        p('ch5-10', 'loving you — my whole world', 1.6, 'rose', 'up-right'),
+        p('ch5-13', 'always together like this', -1.8, 'cream', 'up-left'),
       ],
     },
     {
@@ -795,8 +778,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'hearts',
       ],
       photos: [
-        p('ch5-3', 'Amar Bou — my Valentine ♥', 'portrait', -1.9, 'rose', 'up-left'),
-        p('ch5-4', 'sweetest late-night memories', 'portrait', 1.8, 'gold', 'up-right'),
+        p('ch5-3', 'Amar Bou — my Valentine ♥', -1.9, 'rose', 'up-left'),
+        p('ch5-4', 'sweetest late-night memories', 1.8, 'gold', 'up-right'),
       ],
     },
     {
@@ -815,7 +798,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'flower',
         'ribbon',
       ],
-      photos: [p('ch5-22', 'Love You — today & always ♥', 'portrait', -1.6, 'rose', 'up-left')],
+      photos: [p('ch5-22', 'Love You — today & always ♥', -1.6, 'rose', 'up-left')],
     },
 
     // =========================================================================
@@ -838,9 +821,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'ribbon',
         'heartlock',
       ],
-      photos: [
-        p('ch6-1', 'peaceful moments — my safest place', 'portrait', -1.8, 'rose', 'up-left'),
-      ],
+      photos: [p('ch6-1', 'peaceful moments — my safest place', -1.8, 'rose', 'up-left')],
     },
     {
       pageNumber: 30,
@@ -859,8 +840,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'ribbon',
       ],
       photos: [
-        p('ch6-2', 'always happiest with you ♥', 'portrait', 1.7, 'gold', 'up-right'),
-        p('ch6-4', 'just us, smiling together', 'portrait', -1.9, 'cream', 'up-left'),
+        p('ch6-2', 'always happiest with you ♥', 1.7, 'gold', 'up-right'),
+        p('ch6-4', 'just us, smiling together', -1.9, 'cream', 'up-left'),
       ],
     },
     {
@@ -880,8 +861,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'butterfly',
       ],
       photos: [
-        p('ch6-3', 'our peaceful visit to Kalibari', 'portrait', -1.7, 'sage', 'up-left'),
-        p('ch6-6', 'at Kalibari together ♥', 'portrait', 1.8, 'rose', 'up-right'),
+        p('ch6-3', 'our peaceful visit to Kalibari', -1.7, 'sage', 'up-left'),
+        p('ch6-6', 'at Kalibari together ♥', 1.8, 'rose', 'up-right'),
       ],
     },
     {
@@ -901,8 +882,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'flower',
       ],
       photos: [
-        p('ch6-12', 'another sweet Kalibari click', 'portrait', 1.9, 'gold', 'up-right'),
-        p('ch6-5', 'at ISKCON again sometime ♥', 'portrait', -1.7, 'cream', 'up-left'),
+        p('ch6-12', 'another sweet Kalibari click', 1.9, 'gold', 'up-right'),
+        p('ch6-5', 'at ISKCON again sometime ♥', -1.7, 'cream', 'up-left'),
       ],
     },
     {
@@ -922,8 +903,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'loveletter',
       ],
       photos: [
-        p('ch6-8', 'blessed at Khatu Shyam Mandir', 'portrait', -1.8, 'rose', 'up-left'),
-        p('ch6-9', 'Khatu Shyam Mandir together ♥', 'portrait', 1.7, 'sage', 'up-right'),
+        p('ch6-8', 'blessed at Khatu Shyam Mandir', -1.8, 'rose', 'up-left'),
+        p('ch6-9', 'Khatu Shyam Mandir together ♥', 1.7, 'sage', 'up-right'),
       ],
     },
     {
@@ -943,8 +924,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'ribbon',
       ],
       photos: [
-        p('ch6-7', 'on another movie date!', 'portrait', 1.7, 'cream', 'up-right'),
-        p('ch6-14', 'movie date smiles all over again', 'portrait', -1.9, 'gold', 'up-left'),
+        p('ch6-7', 'on another movie date!', 1.7, 'cream', 'up-right'),
+        p('ch6-14', 'movie date smiles all over again', -1.9, 'gold', 'up-left'),
       ],
     },
     {
@@ -964,8 +945,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'lovechat',
       ],
       photos: [
-        p('ch6-10', 'you under my hat — too cute!', 'portrait', -1.6, 'rose', 'up-left'),
-        p('ch6-15', 'excited right before going to mela!', 'portrait', 1.9, 'sage', 'up-right'),
+        p('ch6-10', 'you under my hat — too cute!', -1.6, 'rose', 'up-left'),
+        p('ch6-15', 'excited right before going to mela!', 1.9, 'sage', 'up-right'),
       ],
     },
     {
@@ -985,8 +966,8 @@ export const STORY_MANIFEST: StoryManifest = {
         'lovebirds',
       ],
       photos: [
-        p('ch6-11', 'every moment feels magical', 'portrait', 1.6, 'gold', 'up-right'),
-        p('ch6-13', 'Forever — you and me ♥', 'portrait', -1.8, 'rose', 'up-left'),
+        p('ch6-11', 'every moment feels magical', 1.6, 'gold', 'up-right'),
+        p('ch6-13', 'Forever — you and me ♥', -1.8, 'rose', 'up-left'),
       ],
     },
 
@@ -1010,7 +991,7 @@ export const STORY_MANIFEST: StoryManifest = {
         'flower',
         'heartbanner',
       ],
-      photos: [p('ch7-1', 'my dream to see you as my wife ♥', 'portrait', -1.5, 'gold', 'up-left')],
+      photos: [p('ch7-1', 'my dream to see you as my wife ♥', -1.5, 'gold', 'up-left')],
     },
     {
       pageNumber: 38,
