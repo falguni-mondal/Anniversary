@@ -276,6 +276,7 @@ function ClosingVowSection({
 
         <button
           type="button"
+          data-no-swipe="true"
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerEnd}
           onPointerLeave={handlePointerEnd}

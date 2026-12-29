@@ -7,6 +7,7 @@ import HTMLFlipBook, {
 } from '@gullabs/react-flipbook';
 import gsap from 'gsap';
 import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CoverNerdStickers } from '@/components/diary/CoverNerdStickers';
 import { DiaryPageSheet } from '@/components/diary/DiaryPageSheet';
@@ -46,6 +47,15 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   isRealModeRef.current = isRealMode;
   const lastPageRef = useRef(currentPageIndex);
   const lastRustleAtRef = useRef(0);
+  const flipStateRef = useRef<string>('read');
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    nativeFolded: boolean;
+  } | null>(null);
+  const suppressClickUntilRef = useRef(0);
+  const lastSwipeFlipAtRef = useRef(0);
 
   const mobileLayout = useMemo(() => buildMobileLayout(), []);
   const pages = isMobile ? mobileLayout.pages : STORY_MANIFEST.pages;
@@ -206,8 +216,12 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   // Fire page.mp3 & vanish overlay elements immediately the moment an actual flip or drag begins
   const handleFlipStateChange = useCallback(
     (info: FlipbookEventMap['changeState']) => {
+      flipStateRef.current = info.state;
       if (info.state === 'flipping' || info.state === 'user_fold') {
         setIsPageFlipping(true);
+        if (touchStartRef.current) {
+          touchStartRef.current.nativeFolded = true;
+        }
         if (info.state === 'flipping') {
           triggerPageTurnSound();
         }
@@ -228,6 +242,7 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
             triggerPageTurnSound();
           }
         }
+        flipStateRef.current = 'read';
         setCurrentPageIndex(snapshot.page);
         setIsPageFlipping(false);
       }
@@ -330,6 +345,84 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
   const atStart = safePageIndex <= 0;
   const atEnd = isMobile ? safePageIndex >= totalPages - 1 : safePageIndex >= totalPages - 2;
 
+  // Mobile horizontal swipe-to-turn (works seamlessly over photos, margins & edge zones without breaking taps or wax-seal hold)
+  const handleBookTouchStart = useCallback(
+    (e: ReactTouchEvent<HTMLDivElement>) => {
+      if (!isMobile || inspectedPhoto || isOpeningCover) return;
+      if (e.touches.length !== 1) {
+        touchStartRef.current = null;
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-no-swipe="true"]')) {
+        touchStartRef.current = null;
+        return;
+      }
+      const touch = e.touches[0];
+      touchStartRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        time: performance.now(),
+        nativeFolded: false,
+      };
+    },
+    [isMobile, inspectedPhoto, isOpeningCover],
+  );
+
+  const handleBookTouchMove = useCallback((e: ReactTouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current || e.touches.length !== 1) return;
+    if (flipStateRef.current === 'user_fold' || flipStateRef.current === 'flipping') {
+      touchStartRef.current.nativeFolded = true;
+    }
+  }, []);
+
+  const handleBookTouchEnd = useCallback(
+    (e: ReactTouchEvent<HTMLDivElement>) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || !isMobile || inspectedPhoto || isOpeningCover) return;
+      if (
+        start.nativeFolded ||
+        flipStateRef.current === 'user_fold' ||
+        flipStateRef.current === 'flipping'
+      ) {
+        return;
+      }
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      const dt = performance.now() - start.time;
+      if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy) * 1.35 || dt > 700) return;
+
+      const now = performance.now();
+      if (now - lastSwipeFlipAtRef.current < 450) return;
+
+      if (dx < 0 && !atEnd) {
+        lastSwipeFlipAtRef.current = now;
+        suppressClickUntilRef.current = now + 400;
+        handleNext();
+      } else if (dx > 0 && !atStart) {
+        lastSwipeFlipAtRef.current = now;
+        suppressClickUntilRef.current = now + 400;
+        handlePrev();
+      }
+    },
+    [isMobile, inspectedPhoto, isOpeningCover, atEnd, atStart, handleNext, handlePrev],
+  );
+
+  const handleBookTouchCancel = useCallback(() => {
+    touchStartRef.current = null;
+  }, []);
+
+  const handleBookClickCapture = useCallback((e: ReactMouseEvent<HTMLDivElement>) => {
+    if (performance.now() < suppressClickUntilRef.current) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, []);
+
   return (
     <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-4">
       {/* Compact Top Bar — tuned so mobile browser URL bar never crowds the diary */}
@@ -411,7 +504,14 @@ export function ScrapbookDiary({ onBackToLetter }: ScrapbookDiaryProps) {
               aria-hidden="true"
             />
 
-            <div className="flipbook-no-flicker relative w-full overflow-hidden rounded-[2px] bg-[#f6ede0]">
+            <div
+              className="flipbook-no-flicker relative w-full overflow-hidden rounded-[2px] bg-[#f6ede0]"
+              onTouchStart={handleBookTouchStart}
+              onTouchMove={handleBookTouchMove}
+              onTouchEnd={handleBookTouchEnd}
+              onTouchCancel={handleBookTouchCancel}
+              onClickCapture={handleBookClickCapture}
+            >
               {viewportReady && (
                 <HTMLFlipBook
                   key={isMobile ? 'mobile-single' : 'desktop-spread'}
